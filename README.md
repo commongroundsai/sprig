@@ -178,8 +178,7 @@ that implementation's test suite.
 
 Licensed under either of the [Apache License, Version 2.0](https://github.com/nickjhay/sprigrun/blob/main/python/LICENSE-APACHE)
 or the [MIT license](https://github.com/nickjhay/sprigrun/blob/main/python/LICENSE-MIT),
-at your option. Unless you say otherwise, a contribution you intentionally submit
-for inclusion in this package is licensed as above, without further terms.
+at your option.
 
 ## Next
 
