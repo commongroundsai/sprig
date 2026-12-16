@@ -1,0 +1,9 @@
+name = "sprig01"
+defaultTargets = ["Sprig01", "check"]
+
+[[lean_lib]]
+name = "Sprig01"
+
+[[lean_exe]]
+name = "check"
+root = "Check"

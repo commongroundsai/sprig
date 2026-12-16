@@ -8,6 +8,8 @@ version = "0.1.0a1"
 description = "The smallest Sprig: bounded expressions and verified source loading"
 readme = "README.md"
 requires-python = ">=3.10"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 dependencies = []
 classifiers = [
   "Development Status :: 3 - Alpha",
@@ -27,4 +29,4 @@ sprigrun = "sprigrun.cli:main"
 packages = ["src/sprigrun"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/tests", "/examples", "/README.md", "/RELEASING.md", "/pyproject.toml"]
+include = ["/src", "/tests", "/spec/*.md", "/spec/*.json", "/spec/lean/*.lean", "/spec/lean/*.toml", "/spec/lean/lean-toolchain", "/spec/lean/lake-manifest.json", "/examples", "/README.md", "/RELEASING.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/pyproject.toml"]

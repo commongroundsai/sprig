@@ -9,9 +9,9 @@ already exists. A pending publisher does **not** reserve the name.
 
 1. Sign in to your PyPI account, verify its email and enable two-factor
    authentication. Use an account you intend to maintain.
-2. Before public release, choose the license for this Python package. There is
-   currently no repository license to inherit; this change deliberately does not
-   assign one. Add the agreed license text and package metadata, then rebuild.
+2. The license of this Python package is `MIT OR Apache-2.0`, recorded in
+   `pyproject.toml` with both texts beside it. It covers `python/` only; the rest
+   of the repository has no license yet.
 3. Add a pending publisher at <https://pypi.org/manage/account/publishing/>:
 
    | Field | Value |
@@ -37,9 +37,8 @@ Do not publish a throwaway file just to claim the name. PyPI release filenames
 cannot be reused; use a new version for corrections. Keep CLI version metadata
 and `pyproject.toml` synchronized (the installed-wheel smoke check verifies this).
 
-The license guard in the release workflow intentionally fails until the license
-decision has been recorded in `pyproject.toml`. Normal CI and local builds work
-before that decision. After publishing, verify the project description and
+The release workflow refuses to run if the license is missing from
+`pyproject.toml`. After publishing, verify the project description and
 install the exact released version into a fresh environment to smoke-test it.
 
 ## References

@@ -1,10 +1,27 @@
+import json
+from pathlib import Path
 import unittest
 
 from sprigrun import SprigError
-from sprigrun.language import HEADER, MAX_INTEGER, evaluate
+from sprigrun.language import HEADER, MAX_INTEGER, evaluate, show
+
+CASES = json.loads((Path(__file__).parent.parent / "spec" / "0.1-cases.json").read_text(encoding="utf-8"))
 
 
 class LanguageTests(unittest.TestCase):
+    def test_promised_results(self):
+        """What ran still runs. Never change or remove one of these; add only."""
+        self.assertGreater(len(CASES["promised"]), 100)
+        for source, result in CASES["promised"]:
+            with self.subTest(source=source[:100]):
+                self.assertEqual(show(evaluate(source)), result)
+
+    def test_no_result_yet(self):
+        """Not promised: a later version may give these a result, and then they move or go."""
+        for source, _ in CASES["none_today"]:
+            with self.subTest(source=source[:100]):
+                self.assertRaises(SprigError, evaluate, source)
+
     def test_expressions(self):
         cases = {
             "1 + 2 * 3": 7,
@@ -53,8 +70,7 @@ class LanguageTests(unittest.TestCase):
             str(MAX_INTEGER + 1), f"{MAX_INTEGER} + 1", f"{MAX_INTEGER} * 2",
             f"-{MAX_INTEGER} - 1", "'x' * 9223372036854775807", "'é' * 2049",
             "'x' * 4096 + 'y'", "'\\ud800'", "1" + " " * 8192,
-            "-" * 40 + "1", " + ".join(["1"] * 100),
-            " and ".join(["True"] * 254), "(" * 400 + "1" + ")" * 400,
+            "(" * 33 + "1" + ")" * 33, "(" * 400 + "1" + ")" * 400,
         ):
             with self.subTest(source=source[:100]):
                 self.assertRaises(SprigError, evaluate, source)

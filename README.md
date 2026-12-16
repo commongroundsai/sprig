@@ -120,8 +120,7 @@ explicit Sprig 0.1 evaluator):
 ```
 
 The marker names this draft language; it does not download an interpreter.
-A different leading `#!` marker is rejected. Otherwise comments and whitespace
-follow Python expression syntax.
+A different leading `#!` marker is rejected. `#` begins a comment.
 
 | Feature | Examples |
 | --- | --- |
@@ -131,28 +130,30 @@ follow Python expression syntax.
 | Comparisons | `==`, `!=`, `<`, `<=`, `>`, `>=`, chained comparisons |
 | Conditions | `a if condition else b`, `and`, `or`, `not` |
 
-`and`/`or` return operand values and short-circuit, as in Python. Negative integer
-division rounds down; remainder follows Python's sign rule. Equality follows
-Python for these scalar values (including `True == 1`); ordering requires two
-integers or two strings. Booleans are not arithmetic operands. Empty strings,
-zero, `False` and `None` are falsey. CLI results use `repr`, so strings are quoted
-and terminal control characters are escaped.
+`and`/`or` return operand values and look no further than they must, as in Python.
+Negative integer division rounds down; remainder follows Python's sign rule.
+`True == 1`, as in Python, but booleans are not arithmetic operands.
 
-Limits are part of this initial language:
+Source is at most 8192 bytes, integers go from `-(2**63 - 1)` through `2**63 - 1`,
+strings hold up to 4096 bytes, and parentheses nest up to 32 deep. Intermediate
+results have the same limits. An expression that continues on another line needs
+parentheses around it. There are no variables, calls, attributes, imports,
+containers, indexing, loops, floats, exponentiation, assignment, or I/O.
 
-- At most 8192 UTF-8 source bytes, 256 AST nodes including operator nodes, and
-  depth 32 (the root expression has depth 0).
-- Integers from `-(2**63 - 1)` through `2**63 - 1`; intermediate results also fit.
-- Strings up to 4096 UTF-8 bytes, checked before concatenation or repetition.
-- No variables, calls, attributes, imports, containers, indexing, loops,
-  comprehensions, floats, exponentiation, assignment, or I/O.
+[spec/0.1.md](https://github.com/nickjhay/sprigrun/blob/main/python/spec/0.1.md)
+is the whole language in two pages, with a
+[Lean definition](https://github.com/nickjhay/sprigrun/blob/main/python/spec/lean/Sprig01.lean)
+and a [list of programs and results](https://github.com/nickjhay/sprigrun/blob/main/python/spec/0.1-cases.json)
+beside it.
 
-The implementation uses Python's parser, then validates the **whole** syntax tree
-and interprets an explicit allowlist. Unused branches must also be valid Sprig.
-Source never goes through `eval`, `exec`, or bytecode compilation. Evaluation has
-bounded tree traversal and bounded scalar operations. This is a small interpreter
-inside the Python process, not an OS sandbox or a claim of complete isolation
-from bugs in Python itself. It deliberately does not run arbitrary Python.
+**What ran still runs.** Once 0.1.0 is released, if it gives a program a result,
+every later version gives the same one. A program it refuses may work later.
+
+Sprig reads the source itself and prints results by its own rules, so neither
+depends on which Python runs it. Source never reaches `eval`, `exec`, or bytecode
+compilation. This is a small interpreter inside the Python process, not an OS
+sandbox or a claim of complete isolation from bugs in Python itself. It
+deliberately does not run arbitrary Python.
 
 ## Development and release
 
@@ -173,5 +174,14 @@ process. The package's tests and publishing workflow need only Python. See
 workflow. Compatibility checks against the full hosting implementation belong to
 that implementation's test suite.
 
-Next: integrate a versioned native/WASM Sprig runtime behind this CLI. Keep exact
+## License
+
+Licensed under either of the [Apache License, Version 2.0](https://github.com/nickjhay/sprigrun/blob/main/python/LICENSE-APACHE)
+or the [MIT license](https://github.com/nickjhay/sprigrun/blob/main/python/LICENSE-MIT),
+at your option. Unless you say otherwise, a contribution you intentionally submit
+for inclusion in this package is licensed as above, without further terms.
+
+## Next
+
+Integrate a versioned native/WASM Sprig runtime behind this CLI. Keep exact
 source addressing and the distinction between loading bytes and running them.

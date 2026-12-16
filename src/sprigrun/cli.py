@@ -2,7 +2,7 @@ import argparse
 import sys
 
 from . import SprigError, __version__
-from .language import evaluate
+from .language import evaluate, show
 from .source import DEFAULT_ORIGIN, address, fetch, read_local, source_text, verify
 
 
@@ -32,9 +32,9 @@ def main(argv=None):
     args = parser().parse_args(argv)
     try:
         if args.command == "eval":
-            print(repr(evaluate(args.expression)))
+            print(show(evaluate(args.expression)))
         elif args.command == "run":
-            print(repr(evaluate(source_text(read_local(args.file)))))
+            print(show(evaluate(source_text(read_local(args.file)))))
         elif args.command == "hash":
             print(address(read_local(args.file)))
         elif args.command == "verify":
@@ -44,7 +44,7 @@ def main(argv=None):
             source = fetch(args.reference, args.origin)
             print("verified " + source.address, file=sys.stderr)
             if args.command == "run-ref":
-                print(repr(evaluate(source_text(source.data))))
+                print(show(evaluate(source_text(source.data))))
             else:
                 with open(args.output, "xb") as target:
                     target.write(source.data)
