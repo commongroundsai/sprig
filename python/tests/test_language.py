@@ -5,7 +5,7 @@ import unittest
 from sprigrun import SprigError
 from sprigrun.language import HEADER, MAX_INTEGER, evaluate, show
 
-CASES = json.loads((Path(__file__).parent.parent / "spec" / "0.1-cases.json").read_text(encoding="utf-8"))
+CASES = json.loads((Path(__file__).parent.parent.parent / "spec" / "0.1-cases.json").read_text(encoding="utf-8"))
 
 
 class LanguageTests(unittest.TestCase):

@@ -19,8 +19,8 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://sprig.run/"
-Source = "https://github.com/nickjhay/sprigrun"
-Issues = "https://github.com/nickjhay/sprigrun/issues"
+Source = "https://github.com/commongroundsai/sprig"
+Issues = "https://github.com/commongroundsai/sprig/issues"
 
 [project.scripts]
 sprigrun = "sprigrun.cli:main"
@@ -29,4 +29,4 @@ sprigrun = "sprigrun.cli:main"
 packages = ["src/sprigrun"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/tests", "/spec/*.md", "/spec/*.json", "/spec/lean/*.lean", "/spec/lean/*.toml", "/spec/lean/lean-toolchain", "/spec/lean/lake-manifest.json", "/examples", "/README.md", "/RELEASING.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/pyproject.toml"]
+include = ["/src", "/examples", "/README.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/pyproject.toml"]

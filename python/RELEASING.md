@@ -10,19 +10,19 @@ already exists. A pending publisher does **not** reserve the name.
 1. Sign in to your PyPI account, verify its email and enable two-factor
    authentication. Use an account you intend to maintain.
 2. The license of this Python package is `MIT OR Apache-2.0`, recorded in
-   `pyproject.toml` with both texts beside it. It covers `python/` only; the rest
-   of the repository has no license yet.
+   `pyproject.toml` with both texts beside it. They are copies of the two at the top
+   of the repository, because a package can only include files from its own folder.
 3. Add a pending publisher at <https://pypi.org/manage/account/publishing/>:
 
    | Field | Value |
    | --- | --- |
    | PyPI project name | `sprigrun` |
-   | GitHub owner | `nickjhay` |
-   | Repository | `sprigrun` |
+   | GitHub owner | `commongroundsai` |
+   | Repository | `sprig` |
    | Workflow filename | `publish-python.yml` |
    | Environment | `pypi` |
 
-4. Create the GitHub environment `pypi` for `nickjhay/sprigrun`; restrict it to
+4. Create the GitHub environment `pypi` for `commongroundsai/sprig`; restrict it to
    the `main` branch and, where available, require your release approval.
 5. Review the candidate README, version and distributions. From Actions, manually
    run **Publish Python package** on `main` to authorize that release. There is no

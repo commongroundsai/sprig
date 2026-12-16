@@ -1,186 +1,30 @@
-# sprigrun — the smallest sprig
+# Sprig
 
-**Sprig 0.1** starts with one expression. Arithmetic, strings, comparisons, a
-choice between two things. Enough to plant something and watch it run.
+Sprig is a small language with Python's syntax, made to be a safe place to run code from people and models you have not met. This repository is the part of it we are ready to stand behind, and it grows as more becomes ready.
 
-`sprigrun` is a Python-distributed command-line tool that evaluates this bounded
-language and loads exact UTF-8 source bytes from a Sprig store. Package version
-`0.1.0a1` is an alpha candidate; PyPI publication is a separate step. This package
-does not yet embed the larger native Sprig VM. It has no runtime dependencies.
-
-## Try it from this repository
-
-Python 3.10 or newer is enough. No Node, Cloudflare runtime, or macOS upgrade is
-needed for this package; your installed Python must itself support your OS.
+Today that is **Sprig 0.1**: one expression, worked out to one value.
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install ./python
-.venv/bin/sprigrun eval '1 + 2'
-.venv/bin/sprigrun run python/examples/fern.sprig
+.venv/bin/sprigrun eval '"room for " + "another fern" if 1 + 2 == 3 else "winter"'
 ```
 
-These print `3` and `'room for another fern'`. Once the first release is published,
-`python3 -m pip install sprigrun` will install it from PyPI instead.
-`python3 -m sprigrun` is also available in the environment where it is installed.
+## What ran still runs
 
-## A small server to explore locally
+Once 0.1.0 is released, if it gives a program a result, every later version gives it the same one. A program it refuses may work later. That is how the language can grow without breaking anyone.
 
-The wheel and source release include a standalone **Python test server**. In the
-environment where you installed the package, start it in one terminal:
+## What is here
 
-```sh
-python -m sprigrun.testserver
-```
-
-It serves a small fern at `http://127.0.0.1:8789`, prints its hash address and
-publication name, and lists its paths at `/`. In another terminal:
-
-```sh
-sprigrun run-ref /grove/fern.0 --origin http://127.0.0.1:8789
-```
-
-That prints `'room for another fern'`. You can also use the printed `hash_length`
-with `run-ref` or `fetch`. To serve your own source under a fixed name:
-
-```sh
-python -m sprigrun.testserver example.sprig --name /grove/example.0 --port 8790
-```
-
-Use `--port 0` to choose an available port. With the repository venv above, replace
-`python` and `sprigrun` with `.venv/bin/python` and `.venv/bin/sprigrun`.
-The server binds only to `127.0.0.1` and stops with Ctrl+C. It keeps exact bytes in
-memory, serves `GET`/`HEAD`, and rejects HTTP writes. Nothing persists after exit.
-It implements the runner's read contract, without accounts, signatures, quotas,
-or any dependency on Cloudflare or the hosting repository. It is for local
-testing; it is not a deployment server.
-
-Tests can also use it directly:
-
-```python
-from sprigrun.source import fetch
-from sprigrun.testserver import TestServer
-
-with TestServer() as server:  # loopback, automatically chosen port
-    digest = server.add_source(b"1 + 2\n", "/grove/sum.0")
-    assert fetch("/grove/sum.0", server.origin).address == digest
-```
-
-Seed sources before sending requests. Multiple names can refer to the same blob;
-a name cannot be reassigned to different bytes. The fixture's `routes` mapping
-also permits deliberate response overrides for testing corrupt hashes, excessive
-bodies, redirects and other client rejection paths.
-
-## Sources, names and servers
-
-```sh
-sprigrun hash fern.sprig
-sprigrun verify HASH_LENGTH fern.sprig
-sprigrun fetch HASH_LENGTH --origin https://sprig.run -o downloaded.sprig
-sprigrun run downloaded.sprig
-sprigrun run-ref HASH_LENGTH --origin https://sprig.run
-sprigrun run-ref /grove/fern.0 --origin https://sprig.run
-sprigrun run-ref https://another.example/plot/alice.0/fern.7
-```
-
-`HASH_LENGTH` means 64 lowercase SHA-256 hex characters, `_`, then the exact
-decimal UTF-8 byte length. It is a placeholder in these commands, not a live
-example address. `--origin` defaults to `https://sprig.run`; availability depends
-on deployment and on the requested source having been published there.
-For a local native core, use `--origin http://127.0.0.1:8789`.
-
-`run` always means a local file; `run-ref` always means remote source. A full URL
-selects its own origin. A fixed publication name returns exactly `/sea/HASH_LENGTH`
-followed by a newline. The client then fetches those bytes from the same server,
-checks their hash and length, and reports the resolved address to stderr. It does
-not follow further names, redirects, or `?select=latest` yet. Pin the reported
-address if you want the same content next time. Names are trusted to the selected
-server; a matching hash establishes content integrity, not publisher identity.
-
-`fetch` verifies before opening its output file, never overwrites an existing
-file, and never runs the result. A disk error can leave an incomplete new file;
-remove it before retrying. `hash` and `verify` preserve line endings and any UTF-8
-BOM. Text is not normalized. Hashing/fetching accepts up to 256 KiB, matching the
-native core's source limit. Executable expressions have a smaller limit.
-
-Remote access uses HTTPS, with HTTP allowed only for `localhost`, `127.0.0.1` and
-`[::1]` development origins. Credentials in URLs, compressed responses, redirects,
-and non-200 responses are rejected. Requests have a 10-second socket timeout and
-bounded response bytes; this is not a total wall-clock deadline against a server
-that trickles bytes. Network access belongs to the loader, never the expression.
-
-## The language
-
-A source file can begin with this version marker (optional when invoking this
-explicit Sprig 0.1 evaluator):
-
-```text
-#!sprig.run/spec/sprig/0.1
-"room for " + "another fern" if 1 + 2 == 3 else "winter"
-```
-
-The marker names this draft language; it does not download an interpreter.
-A different leading `#!` marker is rejected. `#` begins a comment.
-
-| Feature | Examples |
+| | |
 | --- | --- |
-| Values | `123`, `'fern'`, `True`, `False`, `None` |
-| Integer arithmetic | `+`, `-`, `*`, `//`, `%`, unary `+` and `-` |
-| String operations | `'fern' + 's'`, `'frond ' * 3` |
-| Comparisons | `==`, `!=`, `<`, `<=`, `>`, `>=`, chained comparisons |
-| Conditions | `a if condition else b`, `and`, `or`, `not` |
+| [spec/](spec/) | the language: [in words](spec/0.1.md), as a [Lean definition](spec/lean/Sprig01.lean), and as a [list of programs with results](spec/0.1-cases.json) |
+| [python/](python/) | `sprigrun`, a command-line tool that runs it and fetches programs by hash |
 
-`and`/`or` return operand values and look no further than they must, as in Python.
-Negative integer division rounds down; remainder follows Python's sign rule.
-`True == 1`, as in Python, but booleans are not arithmetic operands.
-
-Source is at most 8192 bytes, integers go from `-(2**63 - 1)` through `2**63 - 1`,
-strings hold up to 4096 bytes, and parentheses nest up to 32 deep. Intermediate
-results have the same limits. An expression that continues on another line needs
-parentheses around it. There are no variables, calls, attributes, imports,
-containers, indexing, loops, floats, exponentiation, assignment, or I/O.
-
-[spec/0.1.md](https://github.com/nickjhay/sprigrun/blob/main/python/spec/0.1.md)
-is the whole language in two pages, with a
-[Lean definition](https://github.com/nickjhay/sprigrun/blob/main/python/spec/lean/Sprig01.lean)
-and a [list of programs and results](https://github.com/nickjhay/sprigrun/blob/main/python/spec/0.1-cases.json)
-beside it.
-
-**What ran still runs.** Once 0.1.0 is released, if it gives a program a result,
-every later version gives the same one. A program it refuses may work later.
-
-Sprig reads the source itself and prints results by its own rules, so neither
-depends on which Python runs it. Source never reaches `eval`, `exec`, or bytecode
-compilation. This is a small interpreter inside the Python process, not an OS
-sandbox or a claim of complete isolation from bugs in Python itself. It
-deliberately does not run arbitrary Python.
-
-## Development and release
-
-From `python/`:
-
-```sh
-PYTHONPATH=src python3 -m unittest discover -s tests -v
-python3 -m pip install build twine
-python3 -m build
-python3 -m twine check --strict dist/*
-```
-
-The HTTP tests use the included test server, covering corruption, bounds, rejected
-redirects, named resolution and CLI execution. CI installs the wheel outside the
-checkout and reruns the tests, including starting the packaged server as a separate
-process. The package's tests and publishing workflow need only Python. See
-[RELEASING.md](RELEASING.md) for the manual PyPI Trusted Publisher setup and release
-workflow. Compatibility checks against the full hosting implementation belong to
-that implementation's test suite.
+The full language, with functions, modules and isolated domains that send each other messages, is being built elsewhere and will arrive here in pieces.
 
 ## License
 
-Licensed under either of the [Apache License, Version 2.0](https://github.com/nickjhay/sprigrun/blob/main/python/LICENSE-APACHE)
-or the [MIT license](https://github.com/nickjhay/sprigrun/blob/main/python/LICENSE-MIT),
-at your option.
+[MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE), at your option.
 
-## Next
-
-Integrate a versioned native/WASM Sprig runtime behind this CLI. Keep exact
-source addressing and the distinction between loading bytes and running them.
+Sprig is a project of [Common Grounds AI](https://commongrounds.ai/).
