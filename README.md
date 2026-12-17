@@ -36,6 +36,19 @@ Until 6 February 2027 this is an alpha, and anything may change. From then on, a
 
 The full language, with isolated domains that send each other messages, is being built elsewhere and will arrive here in pieces.
 
+## Neighbours, and when to use them
+
+Sprig is for programs that stay: that are shared by hash, go on meaning the same, and can have things proved about them. It is young and small. For other needs, these are better today.
+
+| If you want | Look at |
+| --- | --- |
+| to run Python that a model has just written, safely and at once | [Monty](https://github.com/pydantic/monty): much more of Python, in a sandbox written in Rust. It can also pause a program and resume it elsewhere |
+| all of Python, or packages such as NumPy, behind a wall | a container, [Pyodide](https://pyodide.org/), or CPython on [Wasmtime](https://wasmtime.dev/). Monty's [comparison](https://github.com/pydantic/monty/blob/main/docs/alternatives.md) goes into these |
+| a small, deterministic language for configuration, with Python's syntax | [Starlark](https://github.com/bazelbuild/starlark), in use for years and implemented in Java, Go and Rust |
+| to find inputs that break your Python | [Hypothesis](https://hypothesis.readthedocs.io/) and [CrossHair](https://crosshair.readthedocs.io/) |
+
+We have learned from them. That an error may become a value later is also Starlark's reason for having no exceptions. That the first assertions of a function say what it needs is how CrossHair reads them. Naming code by its hash, and built-in operations by name, is how [Unison](https://www.unison-lang.org/) does it.
+
 ## License
 
 [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE), at your option.
