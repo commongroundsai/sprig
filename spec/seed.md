@@ -33,7 +33,7 @@ registers 3
 
 ## The promise
 
-It begins with version 0.1.0, on 6 February 2027, and differs for Codes and for source, because a Code says which rules it follows and a source does not.
+It comes in two steps, because a Code says which rules it follows and a source does not. From **6 February 2027**, with version 0.1.0, Codes are promised [1] and every released compiler is kept [3]. From **20 March 2027**, source is promised too [3].
 
 [1] **A Code goes on doing what it does.** Its first line names its rules: `sprig code 1`. With the same arguments, the same fuel and the same space, it sends the same messages in the same order and ends in the same way in every later runtime. If the rules turn out to have a mistake, they stay as they are, and the repair gets a new number. Old Codes do not notice.
 
@@ -46,9 +46,12 @@ It begins with version 0.1.0, on 6 February 2027, and differs for Codes and for 
 | ***not yet*** | an integer past 64 bits | may go further |
 | **out of fuel**, or **out of space** | a loop that never ends | the same, with as much as before |
 
-[3] **A source names no version and no compiler. Every released compiler is kept, for good.** A source runs with the newest one, and whoever runs it can choose an older one, from outside the source. So what ran can always be run again as it was. Later compilers are meant to agree with the earlier ones wherever those give a value, while they may use less fuel and space, or more. Where one is found to be wrong, the next is repaired, and the release says so.
+[3] **A source names no version and no compiler.** It runs with the newest compiler, and whoever runs it can choose an older one, from outside the source.
 
-The aim is a stronger promise for source: a definition of the language in Lean, and a compiler that is proved to follow it. From then on the definition is what is promised.
+- *From 6 February:* every released compiler is kept, for good. So what ran can always be run again as it was.
+- *From 20 March:* where a source gives a value with one released compiler, it gives the same value, after the same messages, with every later one that has enough fuel and space. If a compiler is found to be wrong, the next one is repaired, and the release says so.
+
+A compiler is free to make a source cost more or less than before. The aim is a definition of the language in Lean, and a compiler that is proved to follow it. From then on the definition is what is promised.
 
 [4] **What is accepted now is meant to be accepted for ever.** So wherever there was doubt, Sprig refuses, with *not yet*.
 

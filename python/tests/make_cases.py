@@ -60,7 +60,7 @@ def builder(r):
     rows += [("do", top, "list.new", *lists), ("do", top + 1, "code.new", top - 2, top - 1, top), ("return", top + 1)]
     return make_code(0, top + 2, rows)
 
-EDGES = [None, True, False, 0, 1, 2, 3, 4, -1, LIMIT, LIMIT - 1, -LIMIT, 1 - LIMIT, 2**62, "", "a", "xyz", make_code(0, 1, [("return", 0)]), ENDPOINTS[0]]
+EDGES = [None, True, False, 0, 1, 2, 3, 4, -1, LIMIT, LIMIT + 1, -LIMIT - 1, LIMIT - 1, -LIMIT, 1 - LIMIT, 2**62, "", "a", "xyz", make_code(0, 1, [("return", 0)]), ENDPOINTS[0]]
 def edges():
     """Every primitive on the values where it could go wrong, and on the wrong number of them."""
     for p in PRIMITIVES:
