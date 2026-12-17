@@ -33,11 +33,17 @@ class FuzzTests(unittest.TestCase):
         self.assertIn("rare(123456): assertion failed", said("def rare(n):\n    pass\n    assert n != 123456\n")[1]["rare"])
         self.assertIn('("open sesame")', said("def door(t):\n    pass\n    assert t != 'open sesame'\n")[1]["door"])
 
+    def test_lists(self):
+        good, lines = said("def total(q):\n    sum = 0\n    at = 0\n    while at < len(q):\n        sum = sum + q[at]\n        at = at + 1\n    return sum\n\ndef first(q):\n    return q[0]\n\ndef grow(q):\n    q.append(1)\n    assert len(q) != 3\n")
+        self.assertTrue(lines["total"].startswith("held"))
+        self.assertIn('first("")', lines["first"] + lines["first"].replace("[]", '""'))
+        self.assertTrue(lines["grow"].startswith("FAILS     grow(["), lines["grow"])
+
     def test_only_preconditions_claim_nothing(self):
         self.assertIn("claims.", said("def f(a):\n    assert a < 3\n")[1]["f"])
 
     def test_what_cannot_be_tried_is_said(self):
-        self.assertTrue(said("def f(q):\n    q.append(1)\n")[1]["f"].startswith("untried"))
+        self.assertTrue(said("def f(a):\n    return a()\n")[1]["f"].startswith("untried"))
         self.assertTrue(said("def f(a):\n    assert a < a\n    return a\n")[1]["f"].startswith("untried"))
 
     def test_the_same_seed_says_the_same(self):

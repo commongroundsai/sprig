@@ -34,19 +34,25 @@ def scan_number(source, start, tokens):
         at = at + 1
     if start + 1 < at and source[start] == "0":
         fail("a number cannot begin with 0", start)
-    if at < len(source) and (letter(ord(source[at])) or source[at] == "."):
-        fail("numbers are plain decimal integers", start)
+    if at < len(source) and source[at] == ".":
+        fail("Sprig has no numbers with a point yet", start)
+    if at < len(source) and letter(ord(source[at])):
+        fail("a number cannot have letters in it", start)
     tokens.append(["int", value, start])
     return at
 
 def scan_text(source, start, tokens):
     at = start + 1
     while at < len(source) and source[at] != source[start]:
-        if hidden(ord(source[at])) or ord(source[at]) == 92:
-            fail("a text is plain characters on one line", at)
+        if ord(source[at]) == 10:
+            fail("a text has no closing quote on its line", start)
+        if ord(source[at]) == 92:
+            fail("Sprig has no backslashes in a text yet", at)
+        if hidden(ord(source[at])):
+            fail("a hidden character", at)
         at = at + 1
     if at == len(source):
-        fail("a text has no closing quote", start)
+        fail("a text has no closing quote on its line", start)
     tokens.append(["text", source[start + 1:at], start])
     return at + 1
 
@@ -71,17 +77,25 @@ def scan_line(source, at, tokens):
         elif letter(code):
             while at < len(source) and (letter(ord(source[at])) or digit(ord(source[at]))):
                 at = at + 1
+            if at < len(source) and (source[at] == "'" or ord(source[at]) == 34):
+                fail("Sprig has no letters before a text yet, as in", source[start:at + 1], start)
             tokens.append(["name", source[start:at], start])
         elif code == 34 or code == 39:
             at = scan_text(source, at, tokens)
             if at < len(source) and (source[at] == "'" or ord(source[at]) == 34):
-                fail("two texts side by side", at)
+                fail("Sprig does not join two texts side by side", at)
         else:
             at = at + 1
             if at < len(source) and (has("=!<>", source[start]) and source[at] == "=" or source[start] == "/" and source[at] == "/"):
                 at = at + 1
+            elif code == 9:
+                fail("Sprig has no tabs; indent by four spaces", start)
+            elif hidden(code):
+                fail("a hidden character", start)
             elif not has("()[]:,.+-*%<>=", source[start]):
-                fail("not a part of Sprig yet", start)
+                fail("Sprig has no", source[start], "yet", start)
+            if at < len(source) and source[at] == "=" and has("+-*/%", source[start]):
+                fail("Sprig has no", source[start:at + 1], "yet; write it out, as in x = x + 1", start)
             tokens.append(["op", source[start:at], start])
     tokens.append(["line", "line", at])
     return at + 1
@@ -121,9 +135,26 @@ def sees(state, kind, value):
     token = state[0][state[1]]
     return token[0] == kind and token[1] == value
 
+def find(names, name):
+    at = 0
+    while at < len(names):
+        if names[at] == name:
+            return at
+        at = at + 1
+    return -1
+
 def skip(state, kind, value):
+    token = state[0][state[1]]
     if not sees(state, kind, value):
-        fail("expected", value, state[0][state[1]][2])
+        if token[0] == "name" and find(["if", "is", "in", "for", "else"], token[1]) != -1:
+            fail("Sprig has no", token[1], "here yet", token[2])
+        if value == "line":
+            fail("expected the line to end before", token[1], token[2])
+        if value == "in":
+            fail("expected a block, indented by four spaces", token[2])
+        if token[0] == "line":
+            fail("expected", value, "before the line ends", token[2])
+        fail("expected", value, "before", token[1], token[2])
     state[1] = state[1] + 1
 
 def add(state, row):
@@ -136,18 +167,12 @@ def fresh(state, register):               # work from this register on, and use 
         state[4] = register + 1
     return register
 
-def find(names, name):
-    at = 0
-    while at < len(names):
-        if names[at] == name:
-            return at
-        at = at + 1
-    return -1
+def reserved(name):                       # Python's own words are never names, so that Sprig can learn them later
+    return find(["False", "None", "True", "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del", "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while", "with", "yield"], name) != -1
 
-def new_name(name, place):                # Python's own words are never names, so that Sprig can learn them later
-    words = ["False", "None", "True", "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del", "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while", "with", "yield"]
-    if find(words, name) != -1:
-        fail("this word cannot be a name", name, place)
+def new_name(name, place):
+    if reserved(name):
+        fail(name, "cannot be a name; it is a word of the language", place)
     return name
 
 def builtin(name):
@@ -249,6 +274,10 @@ def expression(state, floor):             # an operand, then every operator that
             add(state, ["const", fresh(state, base), None])
         else:
             add(state, ["const", fresh(state, base), token[1] == "True"])
+    elif token[0] == "name" and reserved(token[1]):
+        fail("Sprig has no", token[1], "here yet", token[2])
+    elif token[0] == "name" and sees(state, "op", "=") and 0 < floor and floor < 8:
+        fail("Sprig has no second = on a line yet, for keyword arguments or a = b = c", token[2])
     elif token[0] == "name" and find(state[5], token[1]) != -1:
         value = find(state[5], token[1])
     elif token[0] == "name" and token[1] == state[7]:
@@ -270,7 +299,9 @@ def expression(state, floor):             # an operand, then every operator that
             fresh(state, base)
             add(state, row)
         else:
-            fail("unknown name", token[1], token[2])
+            if token[1] == "print":
+                fail("print has to be given to the program, as in def main(print):", token[2])
+            fail("there is nothing here called", token[1], token[2])
     else:
         fail("expected a value", token[2])
     while sees(state, "op", "(") or sees(state, "op", "[") or sees(state, "op", "."):
@@ -293,7 +324,9 @@ def expression(state, floor):             # an operand, then every operator that
             skip(state, "op", "]")
         else:
             state[1] = state[1] + 1
-            skip(state, "name", "append")
+            if not sees(state, "name", "append"):
+                fail("append is the only method so far; there is no", state[0][state[1]][1], state[0][state[1]][2])
+            state[1] = state[1] + 1
             skip(state, "op", "(")
             row = ["do", base, "append", value, expression(state, 1)]
             skip(state, "op", ")")
@@ -325,7 +358,7 @@ def expression(state, floor):             # an operand, then every operator that
             operate(state, sign[1], value, right, fresh(state, base))
             value = base
         if level == 4 and binding(state) == 4:
-            fail("one comparison at a time", state[0][state[1]][2])
+            fail("one comparison at a time; join two with and", state[0][state[1]][2])
         level = binding(state)
     return value
 
@@ -431,7 +464,11 @@ def block(state):
 
 def function(tokens, start, functions):   # def name(a, b): and its block. Adds it to functions, gives where it ends
     state = [tokens, start, [], 0, 0, [], functions, "", True]
-    skip(state, "name", "def")
+    if not sees(state, "name", "def"):
+        if tokens[start][0] == "name" and reserved(tokens[start][1]):
+            fail("Sprig has no", tokens[start][1], "here yet", tokens[start][2])
+        fail("a file holds only functions, each beginning with def", tokens[start][2])
+    state[1] = state[1] + 1
     name = new_name(tokens[state[1]][1], tokens[state[1]][2])
     skip(state, "name", name)
     skip(state, "op", "(")
@@ -440,6 +477,10 @@ def function(tokens, start, functions):   # def name(a, b): and its block. Adds 
             fail("expected a new name", tokens[state[1]][2])
         state[5].append(new_name(tokens[state[1]][1], tokens[state[1]][2]))
         state[1] = state[1] + 1
+        if sees(state, "op", ":"):
+            fail("Sprig has no annotations yet", tokens[state[1]][2])
+        if sees(state, "op", "="):
+            fail("Sprig has no default arguments yet", tokens[state[1]][2])
         if not sees(state, "op", ")"):
             skip(state, "op", ",")
     state[1] = state[1] + 1

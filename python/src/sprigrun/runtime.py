@@ -184,11 +184,12 @@ FRAME = 4            # what a call takes besides its registers, and a list besid
 
 def size(v): return len(v) if type(v) in (str, list) else 0
 
-def run(code, args=(), fuel=10**7, space=10**6):
+def run(code, args=(), fuel=10**7, space=10**6, lists=False):
     """Run a Code on its arguments. Returns its value, or raises Stop.
 
     `fuel` is how much it may do. `space` is how many values it may hold at once: the
     registers of the calls it is in, and everything it has put in lists and texts.
+    `lists` lets in lists that nobody outside will look at again (for fuzz).
     """
     def take(n):
         nonlocal space
@@ -198,7 +199,7 @@ def run(code, args=(), fuel=10**7, space=10**6):
         if len(xs) != c.args: error("wrong number of arguments")
         take(c.registers + FRAME)                          # before making room for them
         frames.append([c, 0, list(xs) + [EMPTY] * (c.registers - c.args), to])
-    if not all(type(x) is Endpoint or constant(x) for x in args): not_yet("an argument that can change")
+    if not all(type(x) is Endpoint or constant(x) or lists and type(x) is list for x in args): not_yet("an argument that can change")
     frames = []
     try:
         enter(code, list(args), None)
