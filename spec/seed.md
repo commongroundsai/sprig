@@ -139,6 +139,7 @@ A compiler is free to make a source cost more or less than before. The aim is a 
 
 - assignment to a name, or to an item of a list
 - `if`, `elif`, `else`, `while` and `return`
+- `assert test` and `assert test, message`, which stop the run with an error if the test is `False`
 - integers, text in single or double quotes, `None`, `True`, `False` and lists
 - `+ - * // %`, `-x`, and `< > <= >=` on integers, and `==` and `!=` [18], with one comparison at a time
 - `and`, `or` and `not`
@@ -154,7 +155,7 @@ Each block is indented by four spaces. A condition must be `True` or `False`, an
 
 [28] **Hidden characters are refused in source**: control characters, and characters that are invisible or change the order of the text around them. (A tab may stand in a comment.) What one sees is what runs.
 
-[29] **Where a program gives a value, Python gives the same one**, and what Sprig accepts, Python accepts. The Python meant is CPython 3.15.2. This is an aim, and it is tested. `fail` and `code_new` are not in Python, and have to be supplied there.
+[29] **If you know Python, you can read and write Sprig.** Today, wherever a program gives a value, Python gives the same one, and what Sprig accepts, Python accepts. This is tested, against CPython 3.15.2 among others. Sprig may come to differ at the edges, where something cleaner is worth it. Each such place will be listed here, and there is none yet. `fail` and `code_new` are not in Python, and have to be supplied there.
 
 ## The compiler
 

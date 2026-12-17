@@ -402,6 +402,20 @@ def block(state):
             block(state)
             add(state, ["jump", top])
             state[2][test][3] = len(state[2])
+        elif sees(state, "name", "assert"):
+            state[1] = state[1] + 1
+            test = add(state, ["branch", expression(state, 1), 0, 0])
+            state[2][test][3] = len(state[2])
+            state[3] = len(state[5])
+            value = fresh(state, state[3])
+            add(state, ["const", value, "assertion failed"])
+            row = ["do", value, "fail", value]
+            if sees(state, "op", ","):        # what to say is worked out only if it is needed
+                state[1] = state[1] + 1
+                row.append(expression(state, 1))
+            add(state, row)
+            state[2][test][2] = len(state[2])
+            skip(state, "line", "line")
         else:
             simple(state)
     state[1] = state[1] + 1
