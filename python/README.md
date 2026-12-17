@@ -107,7 +107,7 @@ that trickles bytes. Network access belongs to the loader, never the expression.
 
 ## The language
 
-Functions, assignment, `if`, `while`, integers of up to 63 bits, text, lists, `+ - * // %`, comparisons, `and`, `or`, `not`, and comments, all written as in Python. The last function in a file is the program. A function may use itself and the functions above it.
+Functions, assignment, `if`, `while`, `assert`, integers of up to 63 bits, text, lists, `+ - * // %`, comparisons, `and`, `or`, `not`, and comments, all written as in Python. The last function in a file is the program. A function may use itself and the functions above it.
 
 `run` gives the program the arguments from the command line, after a way to print if it takes one more. Decimal integers arrive as integers and everything else as text. What the program returns is shown, unless it is `None`.
 

@@ -113,6 +113,21 @@ class CompilerTests(unittest.TestCase):
                 self.assertFalse(accepts(text), repr(text))
         self.assertTrue(accepts("def f(): #\ta tab\n    return 'é 苔'\n"))
 
+    def test_assert(self):
+        def end(body, *args):
+            try:
+                return run(compile_sprig(f"def f(a):\n    {body}\n    return a\n"), list(args))
+            except Stop as stop:
+                return stop.kind, stop.why
+        self.assertEqual(end("assert a < 3", 2), 2)
+        self.assertEqual(end("assert a < 3", 3), ("error", ("assertion failed",)))
+        self.assertEqual(end("assert a < 3, 'too big'", 3), ("error", ("assertion failed", "too big")))
+        self.assertEqual(end("assert a < 3, 1 // 0", 2), 2)
+        self.assertEqual(end("assert a < 3, 1 // 0", 3)[0], "error")
+        self.assertEqual(end("assert a", 1)[0], "not yet")
+        self.assertFalse(accepts("def f():\n    assert\n"))
+        self.assertFalse(accepts("def f():\n    assert (1 < 2, 'always true in Python')\n"))
+
     def test_keywords_in_a_call_are_left_for_later(self):
         for text in ('print("a", end="")', 'x = print("a", budget=5)', "print(budget=5)"):
             self.assertFalse(accepts(f"def f(print):\n    {text}\n"))

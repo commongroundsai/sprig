@@ -23,6 +23,7 @@ class Maker:
             elif k < .5: out.append(f"{pad}q.append({s.int(2)})")
             elif k < .55: out.append(f"{pad}e = {s.test(2)}\n{pad}if e:\n{pad}    a = a + 1")
             elif k < .6: out.append(f"{pad}return {s.int(2)}")
+            elif k < .63: out.append(f"{pad}assert {s.test(2)}" + r.choice(["", ", 'why'", f", {s.int(1)}"]))
             elif k < .85:
                 had = s.names; t = f"{pad}if {s.test(2)}:\n" + s.body(d - 1, pad + "    ")
                 if r.random() < .4: t += f"\n{pad}elif {s.test(1)}:\n" + s.body(d - 1, pad + "    ")
