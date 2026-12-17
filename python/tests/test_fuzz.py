@@ -31,14 +31,14 @@ class FuzzTests(unittest.TestCase):
 
     def test_it_looks_where_the_program_looks(self):
         self.assertIn("rare(123456): assertion failed", said("def rare(n):\n    pass\n    assert n != 123456\n")[1]["rare"])
-        self.assertIn("'open sesame'", said("def door(t):\n    pass\n    assert t != 'open sesame'\n")[1]["door"])
+        self.assertIn('("open sesame")', said("def door(t):\n    pass\n    assert t != 'open sesame'\n")[1]["door"])
 
     def test_only_preconditions_claim_nothing(self):
         self.assertIn("claims.", said("def f(a):\n    assert a < 3\n")[1]["f"])
 
     def test_what_cannot_be_tried_is_said(self):
-        self.assertTrue(said("def f(q):\n    q.append(1)\n")[1]["f"].startswith("not tried"))
-        self.assertTrue(said("def f(a):\n    assert a < a\n    return a\n")[1]["f"].startswith("not tried"))
+        self.assertTrue(said("def f(q):\n    q.append(1)\n")[1]["f"].startswith("untried"))
+        self.assertTrue(said("def f(a):\n    assert a < a\n    return a\n")[1]["f"].startswith("untried"))
 
     def test_the_same_seed_says_the_same(self):
         source = (EXAMPLES / "claims.sprig").read_text()

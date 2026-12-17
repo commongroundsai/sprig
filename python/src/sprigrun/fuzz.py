@@ -107,7 +107,7 @@ def fuzz(source, tries=1000, seed=0, fuel=10**5, say=print):
                 break
         else:
             if not seen.get("held"):
-                say(f"not tried {name}: no input was found that it could finish with")
+                say(f"untried   {name}: no input was found that it could finish with")
                 continue
         if not seen.get("fails"):
             rest = ", ".join(f"{count} {end}" for end, count in sorted(seen.items()) if end != "held")
