@@ -13,8 +13,9 @@ def hello(print, name):
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install ./python
-.venv/bin/sprigrun run python/examples/hello.sprig you
+.venv/bin/sprigrun python/examples/hello.sprig you
 .venv/bin/sprigrun eval "2 * (3 + 4)"
+.venv/bin/sprigrun --fuzz python/examples/claims.sprig
 ```
 
 A program can reach outside only through what it is given. `hello` is given a way to print, and has no other.
