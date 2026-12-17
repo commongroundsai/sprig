@@ -2,24 +2,51 @@ import argparse
 import sys
 
 from . import SprigError, __version__
-from .language import evaluate, show
+from .runtime import Stop, run, write_bundle
 from .source import DEFAULT_ORIGIN, address, fetch, read_local, source_text, verify
+from .sprig import Refused, load, show, stdio
+
+
+def runs(command):
+    command.add_argument("arguments", nargs="*", help="given to the program, after print if it takes one more; decimal integers are integers, the rest is text")
+    command.add_argument("--fuel", type=int, default=10**8, help="how much it may do (default: %(default)s)")
+    command.add_argument("--space", type=int, default=10**7, help="how many values it may hold (default: %(default)s)")
+
+
+def given(word):
+    digits = word.removeprefix("-")
+    return int(word) if digits.isascii() and digits.isdigit() and str(int(digits)) == digits else word
+
+
+def program(text, args):
+    """The last function in the file gets the arguments, after print if it takes one more. What it returns is shown, unless it is None."""
+    code, words = load(text), [given(word) for word in args.arguments]
+    if code.args == len(words) + 1:
+        words.insert(0, stdio(sys.stdout.write))
+    value = run(code, words, args.fuel, args.space)
+    if value is not None:
+        print(show(value))
 
 
 def parser():
-    root = argparse.ArgumentParser(description="Sprig 0.1: the smallest sprig. Bounded expressions, verified sources.")
+    root = argparse.ArgumentParser(description="The seed of Sprig: a small language, its compiler written in itself, and verified sources.")
     root.add_argument("--version", action="version", version="sprigrun " + __version__)
     commands = root.add_subparsers(dest="command", required=True)
-    expr = commands.add_parser("eval", help="evaluate one Sprig 0.1 expression")
+    expr = commands.add_parser("eval", help="work out one expression")
     expr.add_argument("expression")
-    run = commands.add_parser("run", help="run a local source file")
-    run.add_argument("file")
+    local = commands.add_parser("run", help="run a program: Sprig source, or a Code")
+    local.add_argument("file")
+    code = commands.add_parser("compile", help="write the Code of a Sprig source to standard output")
+    code.add_argument("file")
     for name, help_text in (("fetch", "fetch and verify remote source"), ("run-ref", "fetch, verify, and run a remote source")):
         remote = commands.add_parser(name, help=help_text)
         remote.add_argument("reference", help="hash_length, fixed publication path, or full URL")
         remote.add_argument("--origin", default=DEFAULT_ORIGIN, help="server origin (default: %(default)s)")
         if name == "fetch":
             remote.add_argument("-o", "--output", required=True, help="new file to create; never overwrites")
+        if name == "run-ref":
+            runs(remote)
+    runs(local)
     digest = commands.add_parser("hash", help="print the exact UTF-8 source's hash_length")
     digest.add_argument("file")
     check = commands.add_parser("verify", help="verify a file's exact hash and byte length")
@@ -32,9 +59,11 @@ def main(argv=None):
     args = parser().parse_args(argv)
     try:
         if args.command == "eval":
-            print(show(evaluate(args.expression)))
+            print(show(run(load(args.expression, single=True))))
         elif args.command == "run":
-            print(show(evaluate(source_text(read_local(args.file)))))
+            program(source_text(read_local(args.file)), args)
+        elif args.command == "compile":
+            print(write_bundle(load(source_text(read_local(args.file)))), end="")
         elif args.command == "hash":
             print(address(read_local(args.file)))
         elif args.command == "verify":
@@ -44,11 +73,16 @@ def main(argv=None):
             source = fetch(args.reference, args.origin)
             print("verified " + source.address, file=sys.stderr)
             if args.command == "run-ref":
-                print(show(evaluate(source_text(source.data))))
+                program(source_text(source.data), args)
             else:
                 with open(args.output, "xb") as target:
                     target.write(source.data)
         return 0
+    except Refused as error:
+        print("sprigrun: not Sprig yet: " + str(error), file=sys.stderr)
+    except Stop as stop:
+        why = " ".join(map(str, stop.why)) if type(stop.why) is tuple else stop.why
+        print(f"sprigrun: the program stopped: {stop.kind}" + (f": {why}" if why else ""), file=sys.stderr)
     except SprigError as error:
         print("sprigrun: " + str(error), file=sys.stderr)
     except OSError:

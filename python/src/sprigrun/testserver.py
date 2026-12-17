@@ -1,6 +1,6 @@
 """A read-only, in-memory protocol fixture. Loopback only; not a public host.
 
-Run ``python -m sprigrun.testserver`` for a fern, or use TestServer in tests.
+Run ``python -m sprigrun.testserver`` for a small program, or use TestServer in tests.
 There are no dependencies on the hosting implementation or its repository.
 """
 
@@ -13,7 +13,7 @@ import threading
 from . import SprigError
 from .source import address, read_local, reference_path
 
-FERN = b'#!sprig.run/spec/sprig/0.1\n"room for " + "another fern"\n'
+HELLO = b'def hello(print):\n    print("hello from a small server")\n'
 
 
 class TestServer:
@@ -107,14 +107,14 @@ class TestServer:
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Read-only Sprig test server on 127.0.0.1; in-memory, local testing only.")
-    parser.add_argument("file", nargs="?", help="source file (default: a small fern expression)")
-    parser.add_argument("--name", default="/grove/fern.0", help="fixed publication name")
+    parser.add_argument("file", nargs="?", help="source file (default: a small program that prints)")
+    parser.add_argument("--name", default="/grove/hello.0", help="fixed publication name")
     parser.add_argument("--port", type=int, default=8789, help="loopback port; 0 picks an available port (default: 8789)")
     args = parser.parse_args(argv)
     if not 0 <= args.port <= 65535:
         parser.error("port must be between 0 and 65535")
     try:
-        data = read_local(args.file) if args.file else FERN
+        data = read_local(args.file) if args.file else HELLO
         with TestServer(args.port) as server:
             value = server.add_source(data, args.name)
             print(server.origin, flush=True)

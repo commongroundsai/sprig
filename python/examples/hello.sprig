@@ -1,0 +1,5 @@
+# A program is given its way to print. It could be given another, and would not know.
+
+def hello(print, name):
+    print("hello")
+    print(name)

@@ -9,7 +9,7 @@ from sprigrun.cli import main
 from sprigrun.source import address, address_length, fetch, origin_url, reference_path, verify
 from sprigrun.testserver import TestServer
 
-SOURCE = b"#!sprig.run/spec/sprig/0.1\n1 + 2\n"
+SOURCE = b"def three():\n    return 1 + 2\n"
 ADDRESS = address(SOURCE)
 
 

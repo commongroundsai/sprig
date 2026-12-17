@@ -1,8 +1,8 @@
-name = "sprig01"
-defaultTargets = ["Sprig01", "check"]
+name = "seed"
+defaultTargets = ["Seed", "check"]
 
 [[lean_lib]]
-name = "Sprig01"
+name = "Seed"
 
 [[lean_exe]]
 name = "check"

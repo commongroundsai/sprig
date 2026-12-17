@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "sprigrun"
 version = "0.1.0a1"
-description = "The smallest Sprig: bounded expressions and verified source loading"
+description = "The seed of Sprig: a small language whose compiler is written in itself"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT OR Apache-2.0"

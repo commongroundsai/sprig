@@ -1,0 +1,469 @@
+# Sprig's compiler, in Sprig. It is also Python, and means the same there.
+#
+# The last function here, sprig, is the compiler: it gives the Code of the last function
+# in a file or, if it is asked to, the Code of a single expression.
+# A function may use itself and the functions above it.
+
+# Characters to tokens. A token is [kind, value, place in the source]. The kinds are
+# name, int, text, op, and four that stand for themselves: line, in, out, end.
+
+def letter(code):
+    return 96 < code and code < 123 or 64 < code and code < 91 or code == 95
+
+def digit(code):
+    return 47 < code and code < 58
+
+def has(text, char):
+    at = 0
+    while at < len(text):
+        if text[at] == char:
+            return True
+        at = at + 1
+    return False
+
+def hidden(code):                         # invisible, or able to reorder the text around it: what one sees must be what runs
+    if code < 32 or 126 < code and code < 160 or code == 173 or code == 1564 or code == 65279:
+        return True
+    return 8205 < code and code < 8208 or 8231 < code and code < 8239 or 8293 < code and code < 8298
+
+def scan_number(source, start, tokens):
+    at = start
+    value = 0
+    while at < len(source) and digit(ord(source[at])):
+        value = value * 10 + (ord(source[at]) - 48)
+        at = at + 1
+    if start + 1 < at and source[start] == "0":
+        fail("a number cannot begin with 0", start)
+    if at < len(source) and (letter(ord(source[at])) or source[at] == "."):
+        fail("numbers are plain decimal integers", start)
+    tokens.append(["int", value, start])
+    return at
+
+def scan_text(source, start, tokens):
+    at = start + 1
+    while at < len(source) and source[at] != source[start]:
+        if hidden(ord(source[at])) or ord(source[at]) == 92:
+            fail("a text is plain characters on one line", at)
+        at = at + 1
+    if at == len(source):
+        fail("a text has no closing quote", start)
+    tokens.append(["text", source[start + 1:at], start])
+    return at + 1
+
+def scan_comment(source, start):          # to the end of the line
+    at = start
+    while at < len(source) and ord(source[at]) != 10:
+        if hidden(ord(source[at])) and ord(source[at]) != 9:
+            fail("a hidden character", at)
+        at = at + 1
+    return at
+
+def scan_line(source, at, tokens):
+    while at < len(source) and ord(source[at]) != 10:
+        start = at
+        code = ord(source[at])
+        if code == 32:
+            at = at + 1
+        elif code == 35:
+            at = scan_comment(source, at)
+        elif digit(code):
+            at = scan_number(source, at, tokens)
+        elif letter(code):
+            while at < len(source) and (letter(ord(source[at])) or digit(ord(source[at]))):
+                at = at + 1
+            tokens.append(["name", source[start:at], start])
+        elif code == 34 or code == 39:
+            at = scan_text(source, at, tokens)
+            if at < len(source) and (source[at] == "'" or ord(source[at]) == 34):
+                fail("two texts side by side", at)
+        else:
+            at = at + 1
+            if at < len(source) and (has("=!<>", source[start]) and source[at] == "=" or source[start] == "/" and source[at] == "/"):
+                at = at + 1
+            elif not has("()[]:,.+-*%<>=", source[start]):
+                fail("not a part of Sprig yet", start)
+            tokens.append(["op", source[start:at], start])
+    tokens.append(["line", "line", at])
+    return at + 1
+
+def scan(source):
+    tokens = []
+    level = 0
+    at = 0
+    while at < len(source):
+        start = at
+        while at < len(source) and source[at] == " ":
+            at = at + 1
+        if at == len(source) or ord(source[at]) == 10 or source[at] == "#":
+            at = scan_comment(source, at) + 1
+        else:
+            if (at - start) % 4 != 0:
+                fail("indentation goes by four spaces", at)
+            while level < (at - start) // 4:
+                tokens.append(["in", "in", at])
+                level = level + 1
+            while (at - start) // 4 < level:
+                tokens.append(["out", "out", at])
+                level = level - 1
+            at = scan_line(source, at, tokens)
+    while 0 < level:
+        tokens.append(["out", "out", at])
+        level = level - 1
+    tokens.append(["end", "end", at])
+    return tokens
+
+# Tokens to Code. The state of one function being compiled:
+# [tokens, where we are, rows, registers in use, registers needed, names of locals, functions so far, its own name]
+# Locals have the first registers, and working values the ones after.
+
+def sees(state, kind, value):
+    token = state[0][state[1]]
+    return token[0] == kind and token[1] == value
+
+def skip(state, kind, value):
+    if not sees(state, kind, value):
+        fail("expected", value, state[0][state[1]][2])
+    state[1] = state[1] + 1
+
+def add(state, row):
+    state[2].append(row)
+    return len(state[2]) - 1
+
+def fresh(state, register):               # work from this register on, and use it now
+    state[3] = register + 1
+    if state[4] < register + 1:
+        state[4] = register + 1
+    return register
+
+def find(names, name):
+    at = 0
+    while at < len(names):
+        if names[at] == name:
+            return at
+        at = at + 1
+    return -1
+
+def new_name(name, place):                # Python's own words are never names, so that Sprig can learn them later
+    words = ["False", "None", "True", "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del", "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while", "with", "yield"]
+    if find(words, name) != -1:
+        fail("this word cannot be a name", name, place)
+    return name
+
+def builtin(name):
+    if name == "len":
+        return "len"
+    if name == "ord":
+        return "ord"
+    if name == "code_new":
+        return "code.new"
+    if name == "fail":
+        return "fail"
+    return ""
+
+def binding(state):                       # how tightly the operator here binds, or 0
+    token = state[0][state[1]]
+    if token[0] == "name":
+        if token[1] == "or":
+            return 1
+        if token[1] == "and":
+            return 2
+        return 0
+    if token[0] != "op":
+        return 0
+    if find(["==", "!=", "<", ">", "<=", ">="], token[1]) != -1:
+        return 4
+    if token[1] == "+" or token[1] == "-":
+        return 5
+    if token[1] == "*" or token[1] == "//" or token[1] == "%":
+        return 6
+    return 0
+
+def opposite(state, value, register):     # not value, into register
+    test = add(state, ["branch", value, 0, 0])
+    state[2][test][2] = len(state[2])
+    add(state, ["const", register, False])
+    end = add(state, ["jump", 0])
+    state[2][test][3] = len(state[2])
+    add(state, ["const", register, True])
+    state[2][end][1] = len(state[2])
+
+def operate(state, sign, left, right, register):
+    if sign == "+":
+        add(state, ["do", register, "add", left, right])
+    elif sign == "-":
+        add(state, ["do", register, "sub", left, right])
+    elif sign == "*":
+        add(state, ["do", register, "mul", left, right])
+    elif sign == "//":
+        add(state, ["do", register, "floordiv", left, right])
+    elif sign == "%":
+        add(state, ["do", register, "mod", left, right])
+    elif sign == "<":
+        add(state, ["do", register, "lt", left, right])
+    elif sign == ">":
+        add(state, ["do", register, "lt", right, left])
+    elif sign == "==":
+        add(state, ["do", register, "eq", left, right])
+    elif sign == "<=":
+        add(state, ["do", register, "le", left, right])
+    elif sign == ">=":
+        add(state, ["do", register, "le", right, left])
+    else:
+        add(state, ["do", register, "eq", left, right])
+        opposite(state, register, register)
+
+def expression(state, floor):             # an operand, then every operator that binds at least this tightly
+    base = state[3]                       # gives the register its value is in: a local's own, or the first free one
+    token = state[0][state[1]]
+    value = base
+    state[1] = state[1] + 1
+    if token[0] == "int" or token[0] == "text":
+        add(state, ["const", fresh(state, base), token[1]])
+    elif token[0] == "op" and token[1] == "-":
+        if state[0][state[1]][0] == "int":
+            add(state, ["const", fresh(state, base), 0 - state[0][state[1]][1]])
+            state[1] = state[1] + 1
+        else:
+            right = expression(state, 7)
+            add(state, ["do", fresh(state, base), "neg", right])
+    elif token[0] == "op" and token[1] == "(":
+        value = expression(state, 1)
+        skip(state, "op", ")")
+    elif token[0] == "op" and token[1] == "[":
+        row = ["do", base, "list.new"]
+        while not sees(state, "op", "]"):
+            row.append(expression(state, 1))
+            if not sees(state, "op", "]"):
+                skip(state, "op", ",")
+        state[1] = state[1] + 1
+        fresh(state, base)
+        add(state, row)
+    elif token[0] == "name" and token[1] == "not":
+        if 3 < floor:
+            fail("not needs parentheses here", token[2])
+        right = expression(state, 3)
+        opposite(state, right, fresh(state, base))
+    elif token[0] == "name" and find(["None", "True", "False"], token[1]) != -1:
+        if token[1] == "None":
+            add(state, ["const", fresh(state, base), None])
+        else:
+            add(state, ["const", fresh(state, base), token[1] == "True"])
+    elif token[0] == "name" and find(state[5], token[1]) != -1:
+        value = find(state[5], token[1])
+    elif token[0] == "name" and token[1] == state[7]:
+        add(state, ["self", fresh(state, base)])
+    elif token[0] == "name":
+        at = len(state[6]) - 1
+        while -1 < at and state[6][at][0] != token[1]:
+            at = at - 1
+        if -1 < at:
+            add(state, ["const", fresh(state, base), state[6][at][1]])
+        elif builtin(token[1]) != "" and sees(state, "op", "("):
+            state[1] = state[1] + 1
+            row = ["do", base, builtin(token[1])]
+            while not sees(state, "op", ")"):
+                row.append(expression(state, 1))
+                if not sees(state, "op", ")"):
+                    skip(state, "op", ",")
+            state[1] = state[1] + 1
+            fresh(state, base)
+            add(state, row)
+        else:
+            fail("unknown name", token[1], token[2])
+    else:
+        fail("expected a value", token[2])
+    while sees(state, "op", "(") or sees(state, "op", "[") or sees(state, "op", "."):
+        if sees(state, "op", "("):
+            state[1] = state[1] + 1
+            row = ["call", base, value]
+            while not sees(state, "op", ")"):
+                row.append(expression(state, 1))
+                if not sees(state, "op", ")"):
+                    skip(state, "op", ",")
+            state[1] = state[1] + 1
+        elif sees(state, "op", "["):
+            state[1] = state[1] + 1
+            right = expression(state, 1)
+            if sees(state, "op", ":"):
+                state[1] = state[1] + 1
+                row = ["do", base, "slice", value, right, expression(state, 1)]
+            else:
+                row = ["do", base, "getitem", value, right]
+            skip(state, "op", "]")
+        else:
+            state[1] = state[1] + 1
+            skip(state, "name", "append")
+            skip(state, "op", "(")
+            row = ["do", base, "append", value, expression(state, 1)]
+            skip(state, "op", ")")
+        value = fresh(state, base)
+        add(state, row)
+    level = binding(state)
+    while 0 < level and not level < floor:
+        sign = state[0][state[1]]
+        state[1] = state[1] + 1
+        if level < 3:                     # and, or: look at the right side only if the left does not settle it
+            if value != base:
+                add(state, ["copy", base, value])
+            value = fresh(state, base)
+            test = add(state, ["branch", base, 0, 0])
+            if level == 2:
+                state[2][test][2] = len(state[2])
+            else:
+                state[2][test][3] = len(state[2])
+            right = expression(state, level + 1)
+            if right != base:
+                add(state, ["copy", base, right])
+            if level == 2:
+                state[2][test][3] = len(state[2])
+            else:
+                state[2][test][2] = len(state[2])
+            fresh(state, base)
+        else:
+            right = expression(state, level + 1)
+            operate(state, sign[1], value, right, fresh(state, base))
+            value = base
+        if level == 4 and binding(state) == 4:
+            fail("one comparison at a time", state[0][state[1]][2])
+        level = binding(state)
+    return value
+
+def assignment(state):                    # where the = of this line is, or -1
+    at = state[1]
+    while state[0][at][0] != "line":
+        if state[0][at][0] == "op" and state[0][at][1] == "=":
+            return at
+        at = at + 1
+    return -1
+
+def simple(state):                        # an assignment or an expression, as Python does it: the right side first
+    start = state[1]
+    equals = assignment(state)
+    if equals == -1:
+        expression(state, 1)
+    else:
+        state[1] = equals + 1
+        value = expression(state, 1)
+        end = state[1]
+        state[1] = start
+        if start + 1 == equals and state[0][start][0] == "name" and find(state[5], state[0][start][1]) != -1:
+            add(state, ["copy", find(state[5], state[0][start][1]), value])
+        else:
+            before = len(state[2])
+            expression(state, 8)
+            last = state[2][len(state[2]) - 1]
+            if state[1] != equals or not before < len(state[2]) or last[0] != "do" or last[2] != "getitem":
+                fail("cannot assign to this", state[0][start][2])
+            last[2] = "setitem"
+            last.append(value)
+        state[1] = end
+    skip(state, "line", "line")
+
+def block(state):
+    skip(state, "op", ":")
+    skip(state, "line", "line")
+    skip(state, "in", "in")
+    while not sees(state, "out", "out"):
+        state[3] = len(state[5])
+        if sees(state, "name", "return"):
+            state[1] = state[1] + 1
+            if sees(state, "line", "line"):
+                value = fresh(state, state[3])
+                add(state, ["const", value, None])
+            else:
+                value = expression(state, 1)
+            add(state, ["return", value])
+            skip(state, "line", "line")
+        elif sees(state, "name", "if"):
+            ends = []
+            more = True
+            while more:
+                state[1] = state[1] + 1
+                state[3] = len(state[5])
+                test = add(state, ["branch", expression(state, 1), 0, 0])
+                state[2][test][2] = len(state[2])
+                block(state)
+                more = sees(state, "name", "elif")
+                if more or sees(state, "name", "else"):
+                    ends.append(add(state, ["jump", 0]))
+                state[2][test][3] = len(state[2])
+            if sees(state, "name", "else"):
+                state[1] = state[1] + 1
+                block(state)
+            at = 0
+            while at < len(ends):
+                state[2][ends[at]][1] = len(state[2])
+                at = at + 1
+        elif sees(state, "name", "while"):
+            top = len(state[2])
+            state[1] = state[1] + 1
+            test = add(state, ["branch", expression(state, 1), 0, 0])
+            state[2][test][2] = len(state[2])
+            block(state)
+            add(state, ["jump", top])
+            state[2][test][3] = len(state[2])
+        else:
+            simple(state)
+    state[1] = state[1] + 1
+
+def function(tokens, start, functions):   # def name(a, b): and its block. Adds it to functions, gives where it ends
+    state = [tokens, start, [], 0, 0, [], functions, ""]
+    skip(state, "name", "def")
+    name = new_name(tokens[state[1]][1], tokens[state[1]][2])
+    skip(state, "name", name)
+    skip(state, "op", "(")
+    while not sees(state, "op", ")"):
+        if tokens[state[1]][0] != "name" or find(state[5], tokens[state[1]][1]) != -1:
+            fail("expected a new name", tokens[state[1]][2])
+        state[5].append(new_name(tokens[state[1]][1], tokens[state[1]][2]))
+        state[1] = state[1] + 1
+        if not sees(state, "op", ")"):
+            skip(state, "op", ",")
+    state[1] = state[1] + 1
+    arguments = len(state[5])
+    at = state[1]                         # every name assigned to anywhere in the function is a local
+    depth = 1
+    while 0 < depth and tokens[at][0] != "end":
+        if tokens[at][0] == "name" and find(["line", "in", "out"], tokens[at - 1][0]) != -1 and tokens[at + 1][1] == "=" and tokens[at + 1][0] == "op":
+            if find(state[5], tokens[at][1]) == -1:
+                state[5].append(new_name(tokens[at][1], tokens[at][2]))
+        if tokens[at][0] == "in":
+            depth = depth + 1
+        if tokens[at][0] == "out":
+            depth = depth - 1
+            if depth == 1:
+                depth = 0
+        at = at + 1
+    state[4] = len(state[5])
+    state[7] = name
+    block(state)
+    value = fresh(state, len(state[5]))
+    add(state, ["const", value, None])
+    add(state, ["return", value])
+    functions.append([name, code_new(arguments, state[4], state[2])])
+    return state[1]
+
+def compile(source):
+    tokens = scan(source)
+    functions = []
+    at = 0
+    while tokens[at][0] != "end":
+        at = function(tokens, at, functions)
+    if len(functions) == 0:
+        fail("no function here", 0)
+    return functions[len(functions) - 1][1]
+
+def compile_expression(source):
+    tokens = []
+    scan_line(source, 0, tokens)
+    tokens.append(["end", "end", len(source)])
+    state = [tokens, 0, [], 0, 0, [], [], ""]
+    value = expression(state, 1)
+    skip(state, "line", "line")
+    add(state, ["return", value])
+    return code_new(0, state[4], state[2])
+
+def sprig(source, single):
+    if single:
+        return compile_expression(source)
+    return compile(source)

@@ -1,0 +1,2955 @@
+sprig code 1
+args 1
+registers 4
+  const r1 int 32
+  do r1 lt r0 r1
+  branch r1 L10 L3
+L3:
+  const r2 int 126
+  do r2 lt r2 r0
+  branch r2 L6 L9
+L6:
+  const r3 int 160
+  do r3 lt r0 r3
+  copy r2 r3
+L9:
+  copy r1 r2
+L10:
+  branch r1 L14 L11
+L11:
+  const r2 int 173
+  do r2 eq r0 r2
+  copy r1 r2
+L14:
+  branch r1 L18 L15
+L15:
+  const r2 int 1564
+  do r2 eq r0 r2
+  copy r1 r2
+L18:
+  branch r1 L22 L19
+L19:
+  const r2 int 65279
+  do r2 eq r0 r2
+  copy r1 r2
+L22:
+  branch r1 L23 L25
+L23:
+  const r1 True
+  return r1
+L25:
+  const r1 int 8205
+  do r1 lt r1 r0
+  branch r1 L28 L31
+L28:
+  const r2 int 8208
+  do r2 lt r0 r2
+  copy r1 r2
+L31:
+  branch r1 L39 L32
+L32:
+  const r2 int 8231
+  do r2 lt r2 r0
+  branch r2 L35 L38
+L35:
+  const r3 int 8239
+  do r3 lt r0 r3
+  copy r2 r3
+L38:
+  copy r1 r2
+L39:
+  branch r1 L47 L40
+L40:
+  const r2 int 8293
+  do r2 lt r2 r0
+  branch r2 L43 L46
+L43:
+  const r3 int 8298
+  do r3 lt r0 r3
+  copy r2 r3
+L46:
+  copy r1 r2
+L47:
+  return r1
+  const r1 None
+  return r1
+
+sprig code 1
+args 2
+registers 6
+  copy r2 r1
+L1:
+  do r3 len r0
+  do r3 lt r2 r3
+  branch r3 L4 L13
+L4:
+  do r4 getitem r0 r2
+  do r4 ord r4
+  const r5 int 10
+  do r4 eq r4 r5
+  branch r4 L9 L11
+L9:
+  const r4 False
+  jump L12
+L11:
+  const r4 True
+L12:
+  copy r3 r4
+L13:
+  branch r3 L14 L35
+L14:
+  const r3 code 50b96a50b1b844c8070d83ba36674768a60ac7b8d9baccbaffd6128e2d548383_994
+  do r4 getitem r0 r2
+  do r4 ord r4
+  call r3 r3 r4
+  branch r3 L19 L28
+L19:
+  do r4 getitem r0 r2
+  do r4 ord r4
+  const r5 int 9
+  do r4 eq r4 r5
+  branch r4 L24 L26
+L24:
+  const r4 False
+  jump L27
+L26:
+  const r4 True
+L27:
+  copy r3 r4
+L28:
+  branch r3 L29 L31
+L29:
+  const r3 text "a hidden character"
+  do r3 fail r3 r2
+L31:
+  const r3 int 1
+  do r3 add r2 r3
+  copy r2 r3
+  jump L1
+L35:
+  return r2
+  const r3 None
+  return r3
+
+sprig code 1
+args 1
+registers 3
+  const r1 int 47
+  do r1 lt r1 r0
+  branch r1 L3 L6
+L3:
+  const r2 int 58
+  do r2 lt r0 r2
+  copy r1 r2
+L6:
+  return r1
+  const r1 None
+  return r1
+
+sprig code 1
+args 1
+registers 4
+  const r1 int 96
+  do r1 lt r1 r0
+  branch r1 L3 L6
+L3:
+  const r2 int 123
+  do r2 lt r0 r2
+  copy r1 r2
+L6:
+  branch r1 L14 L7
+L7:
+  const r2 int 64
+  do r2 lt r2 r0
+  branch r2 L10 L13
+L10:
+  const r3 int 91
+  do r3 lt r0 r3
+  copy r2 r3
+L13:
+  copy r1 r2
+L14:
+  branch r1 L18 L15
+L15:
+  const r2 int 95
+  do r2 eq r0 r2
+  copy r1 r2
+L18:
+  return r1
+  const r1 None
+  return r1
+
+sprig code 1
+args 3
+registers 9
+  copy r3 r1
+  const r5 int 0
+  copy r4 r5
+L3:
+  do r5 len r0
+  do r5 lt r3 r5
+  branch r5 L6 L11
+L6:
+  const r6 code 2c9a44c8a31176211bcf73a74ba7a131e2e87a273e19e1cb9aeb7536fcfebb62_181
+  do r7 getitem r0 r3
+  do r7 ord r7
+  call r6 r6 r7
+  copy r5 r6
+L11:
+  branch r5 L12 L24
+L12:
+  const r5 int 10
+  do r5 mul r4 r5
+  do r6 getitem r0 r3
+  do r6 ord r6
+  const r7 int 48
+  do r6 sub r6 r7
+  do r5 add r5 r6
+  copy r4 r5
+  const r5 int 1
+  do r5 add r3 r5
+  copy r3 r5
+  jump L3
+L24:
+  const r5 int 1
+  do r5 add r1 r5
+  do r5 lt r5 r3
+  branch r5 L28 L32
+L28:
+  do r6 getitem r0 r1
+  const r7 text "0"
+  do r6 eq r6 r7
+  copy r5 r6
+L32:
+  branch r5 L33 L35
+L33:
+  const r5 text "a number cannot begin with 0"
+  do r5 fail r5 r1
+L35:
+  do r5 len r0
+  do r5 lt r3 r5
+  branch r5 L38 L48
+L38:
+  const r6 code ec020f202d851e41112478e8c56bfa20fc733f2bf4a0a93e6d8168ccb1c5e446_414
+  do r7 getitem r0 r3
+  do r7 ord r7
+  call r6 r6 r7
+  branch r6 L47 L43
+L43:
+  do r7 getitem r0 r3
+  const r8 text "."
+  do r7 eq r7 r8
+  copy r6 r7
+L47:
+  copy r5 r6
+L48:
+  branch r5 L49 L51
+L49:
+  const r5 text "numbers are plain decimal integers"
+  do r5 fail r5 r1
+L51:
+  const r5 text "int"
+  do r5 list.new r5 r4 r1
+  do r5 append r2 r5
+  return r3
+  const r5 None
+  return r5
+
+sprig code 1
+args 3
+registers 7
+  const r4 int 1
+  do r4 add r1 r4
+  copy r3 r4
+L3:
+  do r4 len r0
+  do r4 lt r3 r4
+  branch r4 L6 L14
+L6:
+  do r5 getitem r0 r3
+  do r6 getitem r0 r1
+  do r5 eq r5 r6
+  branch r5 L10 L12
+L10:
+  const r5 False
+  jump L13
+L12:
+  const r5 True
+L13:
+  copy r4 r5
+L14:
+  branch r4 L15 L32
+L15:
+  const r4 code 50b96a50b1b844c8070d83ba36674768a60ac7b8d9baccbaffd6128e2d548383_994
+  do r5 getitem r0 r3
+  do r5 ord r5
+  call r4 r4 r5
+  branch r4 L25 L20
+L20:
+  do r5 getitem r0 r3
+  do r5 ord r5
+  const r6 int 92
+  do r5 eq r5 r6
+  copy r4 r5
+L25:
+  branch r4 L26 L28
+L26:
+  const r4 text "a text is plain characters on one line"
+  do r4 fail r4 r3
+L28:
+  const r4 int 1
+  do r4 add r3 r4
+  copy r3 r4
+  jump L3
+L32:
+  do r4 len r0
+  do r4 eq r3 r4
+  branch r4 L35 L37
+L35:
+  const r4 text "a text has no closing quote"
+  do r4 fail r4 r1
+L37:
+  const r4 text "text"
+  const r5 int 1
+  do r5 add r1 r5
+  do r5 slice r0 r5 r3
+  do r4 list.new r4 r5 r1
+  do r4 append r2 r4
+  const r4 int 1
+  do r4 add r3 r4
+  return r4
+  const r4 None
+  return r4
+
+sprig code 1
+args 2
+registers 4
+  const r3 int 0
+  copy r2 r3
+L2:
+  do r3 len r0
+  do r3 lt r2 r3
+  branch r3 L5 L14
+L5:
+  do r3 getitem r0 r2
+  do r3 eq r3 r1
+  branch r3 L8 L10
+L8:
+  const r3 True
+  return r3
+L10:
+  const r3 int 1
+  do r3 add r2 r3
+  copy r2 r3
+  jump L2
+L14:
+  const r3 False
+  return r3
+  const r3 None
+  return r3
+
+sprig code 1
+args 3
+registers 10
+L0:
+  do r5 len r0
+  do r5 lt r1 r5
+  branch r5 L3 L12
+L3:
+  do r6 getitem r0 r1
+  do r6 ord r6
+  const r7 int 10
+  do r6 eq r6 r7
+  branch r6 L8 L10
+L8:
+  const r6 False
+  jump L11
+L10:
+  const r6 True
+L11:
+  copy r5 r6
+L12:
+  branch r5 L13 L139
+L13:
+  copy r3 r1
+  do r5 getitem r0 r1
+  do r5 ord r5
+  copy r4 r5
+  const r5 int 32
+  do r5 eq r4 r5
+  branch r5 L20 L24
+L20:
+  const r5 int 1
+  do r5 add r1 r5
+  copy r1 r5
+  jump L138
+L24:
+  const r5 int 35
+  do r5 eq r4 r5
+  branch r5 L27 L31
+L27:
+  const r5 code 67b4a1ef89a8b6bdfd9ec79bbaefbc3d7bc27075e4adcdcbaf1df5b4394dce55_816
+  call r5 r5 r0 r1
+  copy r1 r5
+  jump L138
+L31:
+  const r5 code 2c9a44c8a31176211bcf73a74ba7a131e2e87a273e19e1cb9aeb7536fcfebb62_181
+  call r5 r5 r4
+  branch r5 L34 L38
+L34:
+  const r5 code 7753ac4525bfb061d7cb999e3fc9f3c9cb7a272d450dd943b336e6dc752ad743_1294
+  call r5 r5 r0 r1 r2
+  copy r1 r5
+  jump L138
+L38:
+  const r5 code ec020f202d851e41112478e8c56bfa20fc733f2bf4a0a93e6d8168ccb1c5e446_414
+  call r5 r5 r4
+  branch r5 L41 L65
+L41:
+  do r5 len r0
+  do r5 lt r1 r5
+  branch r5 L44 L55
+L44:
+  const r6 code ec020f202d851e41112478e8c56bfa20fc733f2bf4a0a93e6d8168ccb1c5e446_414
+  do r7 getitem r0 r1
+  do r7 ord r7
+  call r6 r6 r7
+  branch r6 L54 L49
+L49:
+  const r7 code 2c9a44c8a31176211bcf73a74ba7a131e2e87a273e19e1cb9aeb7536fcfebb62_181
+  do r8 getitem r0 r1
+  do r8 ord r8
+  call r7 r7 r8
+  copy r6 r7
+L54:
+  copy r5 r6
+L55:
+  branch r5 L56 L60
+L56:
+  const r5 int 1
+  do r5 add r1 r5
+  copy r1 r5
+  jump L41
+L60:
+  const r5 text "name"
+  do r6 slice r0 r3 r1
+  do r5 list.new r5 r6 r3
+  do r5 append r2 r5
+  jump L138
+L65:
+  const r5 int 34
+  do r5 eq r4 r5
+  branch r5 L71 L68
+L68:
+  const r6 int 39
+  do r6 eq r4 r6
+  copy r5 r6
+L71:
+  branch r5 L72 L92
+L72:
+  const r5 code fcccab588470e82b4efb02d29c754138f6ea05a1bca18d76275019f2939a9b49_1074
+  call r5 r5 r0 r1 r2
+  copy r1 r5
+  do r5 len r0
+  do r5 lt r1 r5
+  branch r5 L78 L88
+L78:
+  do r6 getitem r0 r1
+  const r7 text "'"
+  do r6 eq r6 r7
+  branch r6 L87 L82
+L82:
+  do r7 getitem r0 r1
+  do r7 ord r7
+  const r8 int 34
+  do r7 eq r7 r8
+  copy r6 r7
+L87:
+  copy r5 r6
+L88:
+  branch r5 L89 L91
+L89:
+  const r5 text "two texts side by side"
+  do r5 fail r5 r1
+L91:
+  jump L138
+L92:
+  const r5 int 1
+  do r5 add r1 r5
+  copy r1 r5
+  do r5 len r0
+  do r5 lt r1 r5
+  branch r5 L98 L118
+L98:
+  const r6 code ad5aee8de55bd73d4559f10bfb5ac2df23da5fb72af9595642bbf60285d80cd2_336
+  const r7 text "=!<>"
+  do r8 getitem r0 r3
+  call r6 r6 r7 r8
+  branch r6 L103 L107
+L103:
+  do r7 getitem r0 r1
+  const r8 text "="
+  do r7 eq r7 r8
+  copy r6 r7
+L107:
+  branch r6 L117 L108
+L108:
+  do r7 getitem r0 r3
+  const r8 text "/"
+  do r7 eq r7 r8
+  branch r7 L112 L116
+L112:
+  do r8 getitem r0 r1
+  const r9 text "/"
+  do r8 eq r8 r9
+  copy r7 r8
+L116:
+  copy r6 r7
+L117:
+  copy r5 r6
+L118:
+  branch r5 L119 L123
+L119:
+  const r5 int 1
+  do r5 add r1 r5
+  copy r1 r5
+  jump L134
+L123:
+  const r5 code ad5aee8de55bd73d4559f10bfb5ac2df23da5fb72af9595642bbf60285d80cd2_336
+  const r6 text "()[]:,.+-*%<>="
+  do r7 getitem r0 r3
+  call r5 r5 r6 r7
+  branch r5 L128 L130
+L128:
+  const r5 False
+  jump L131
+L130:
+  const r5 True
+L131:
+  branch r5 L132 L134
+L132:
+  const r5 text "not a part of Sprig yet"
+  do r5 fail r5 r3
+L134:
+  const r5 text "op"
+  do r6 slice r0 r3 r1
+  do r5 list.new r5 r6 r3
+  do r5 append r2 r5
+L138:
+  jump L0
+L139:
+  const r5 text "line"
+  const r6 text "line"
+  do r5 list.new r5 r6 r1
+  do r5 append r2 r5
+  const r5 int 1
+  do r5 add r1 r5
+  return r5
+  const r5 None
+  return r5
+
+sprig code 1
+args 2
+registers 4
+  const r2 int 2
+  do r2 getitem r0 r2
+  do r2 append r2 r1
+  const r2 int 2
+  do r2 getitem r0 r2
+  do r2 len r2
+  const r3 int 1
+  do r2 sub r2 r3
+  return r2
+  const r2 None
+  return r2
+
+sprig code 1
+args 2
+registers 4
+  const r2 int 1
+  do r2 add r1 r2
+  const r3 int 3
+  do r3 setitem r0 r3 r2
+  const r2 int 4
+  do r2 getitem r0 r2
+  const r3 int 1
+  do r3 add r1 r3
+  do r2 lt r2 r3
+  branch r2 L10 L14
+L10:
+  const r2 int 1
+  do r2 add r1 r2
+  const r3 int 4
+  do r3 setitem r0 r3 r2
+L14:
+  return r1
+  const r2 None
+  return r2
+
+sprig code 1
+args 3
+registers 6
+  const r4 int 0
+  do r4 getitem r0 r4
+  const r5 int 1
+  do r5 getitem r0 r5
+  do r4 getitem r4 r5
+  copy r3 r4
+  const r4 int 0
+  do r4 getitem r3 r4
+  do r4 eq r4 r1
+  branch r4 L10 L14
+L10:
+  const r5 int 1
+  do r5 getitem r3 r5
+  do r5 eq r5 r2
+  copy r4 r5
+L14:
+  return r4
+  const r4 None
+  return r4
+
+sprig code 1
+args 3
+registers 6
+  const r3 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  call r3 r3 r0 r1 r2
+  branch r3 L3 L5
+L3:
+  const r3 False
+  jump L6
+L5:
+  const r3 True
+L6:
+  branch r3 L7 L16
+L7:
+  const r3 text "expected"
+  const r4 int 0
+  do r4 getitem r0 r4
+  const r5 int 1
+  do r5 getitem r0 r5
+  do r4 getitem r4 r5
+  const r5 int 2
+  do r4 getitem r4 r5
+  do r3 fail r3 r2 r4
+L16:
+  const r3 int 1
+  do r3 getitem r0 r3
+  const r4 int 1
+  do r3 add r3 r4
+  const r4 int 1
+  do r4 setitem r0 r4 r3
+  const r3 None
+  return r3
+
+sprig code 1
+args 3
+registers 9
+  const r5 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r6 text "branch"
+  const r7 int 0
+  const r8 int 0
+  do r6 list.new r6 r1 r7 r8
+  call r5 r5 r0 r6
+  copy r3 r5
+  const r5 int 2
+  do r5 getitem r0 r5
+  do r5 len r5
+  const r6 int 2
+  do r6 getitem r0 r6
+  do r6 getitem r6 r3
+  const r7 int 2
+  do r6 setitem r6 r7 r5
+  const r5 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r6 text "const"
+  const r7 False
+  do r6 list.new r6 r2 r7
+  call r5 r5 r0 r6
+  const r5 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r6 text "jump"
+  const r7 int 0
+  do r6 list.new r6 r7
+  call r5 r5 r0 r6
+  copy r4 r5
+  const r5 int 2
+  do r5 getitem r0 r5
+  do r5 len r5
+  const r6 int 2
+  do r6 getitem r0 r6
+  do r6 getitem r6 r3
+  const r7 int 3
+  do r6 setitem r6 r7 r5
+  const r5 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r6 text "const"
+  const r7 True
+  do r6 list.new r6 r2 r7
+  call r5 r5 r0 r6
+  const r5 int 2
+  do r5 getitem r0 r5
+  do r5 len r5
+  const r6 int 2
+  do r6 getitem r0 r6
+  do r6 getitem r6 r4
+  const r7 int 1
+  do r6 setitem r6 r7 r5
+  const r5 None
+  return r5
+
+sprig code 1
+args 2
+registers 4
+  const r3 int 0
+  copy r2 r3
+L2:
+  do r3 len r0
+  do r3 lt r2 r3
+  branch r3 L5 L13
+L5:
+  do r3 getitem r0 r2
+  do r3 eq r3 r1
+  branch r3 L8 L9
+L8:
+  return r2
+L9:
+  const r3 int 1
+  do r3 add r2 r3
+  copy r2 r3
+  jump L2
+L13:
+  const r3 int -1
+  return r3
+  const r3 None
+  return r3
+
+sprig code 1
+args 1
+registers 2
+  const r1 text "len"
+  do r1 eq r0 r1
+  branch r1 L3 L5
+L3:
+  const r1 text "len"
+  return r1
+L5:
+  const r1 text "ord"
+  do r1 eq r0 r1
+  branch r1 L8 L10
+L8:
+  const r1 text "ord"
+  return r1
+L10:
+  const r1 text "code_new"
+  do r1 eq r0 r1
+  branch r1 L13 L15
+L13:
+  const r1 text "code.new"
+  return r1
+L15:
+  const r1 text "fail"
+  do r1 eq r0 r1
+  branch r1 L18 L20
+L18:
+  const r1 text "fail"
+  return r1
+L20:
+  const r1 text ""
+  return r1
+  const r1 None
+  return r1
+
+sprig code 1
+args 1
+registers 9
+  const r2 int 0
+  do r2 getitem r0 r2
+  const r3 int 1
+  do r3 getitem r0 r3
+  do r2 getitem r2 r3
+  copy r1 r2
+  const r2 int 0
+  do r2 getitem r1 r2
+  const r3 text "name"
+  do r2 eq r2 r3
+  branch r2 L11 L27
+L11:
+  const r2 int 1
+  do r2 getitem r1 r2
+  const r3 text "or"
+  do r2 eq r2 r3
+  branch r2 L16 L18
+L16:
+  const r2 int 1
+  return r2
+L18:
+  const r2 int 1
+  do r2 getitem r1 r2
+  const r3 text "and"
+  do r2 eq r2 r3
+  branch r2 L23 L25
+L23:
+  const r2 int 2
+  return r2
+L25:
+  const r2 int 0
+  return r2
+L27:
+  const r2 int 0
+  do r2 getitem r1 r2
+  const r3 text "op"
+  do r2 eq r2 r3
+  branch r2 L32 L34
+L32:
+  const r2 False
+  jump L35
+L34:
+  const r2 True
+L35:
+  branch r2 L36 L38
+L36:
+  const r2 int 0
+  return r2
+L38:
+  const r2 code e57e9eeefb45105a3fb3a7f37dd667e494f2f67c16c9cb0d8376b2b035594c74_319
+  const r3 text "=="
+  const r4 text "!="
+  const r5 text "<"
+  const r6 text ">"
+  const r7 text "<="
+  const r8 text ">="
+  do r3 list.new r3 r4 r5 r6 r7 r8
+  const r4 int 1
+  do r4 getitem r1 r4
+  call r2 r2 r3 r4
+  const r3 int -1
+  do r2 eq r2 r3
+  branch r2 L52 L54
+L52:
+  const r2 False
+  jump L55
+L54:
+  const r2 True
+L55:
+  branch r2 L56 L58
+L56:
+  const r2 int 4
+  return r2
+L58:
+  const r2 int 1
+  do r2 getitem r1 r2
+  const r3 text "+"
+  do r2 eq r2 r3
+  branch r2 L68 L63
+L63:
+  const r3 int 1
+  do r3 getitem r1 r3
+  const r4 text "-"
+  do r3 eq r3 r4
+  copy r2 r3
+L68:
+  branch r2 L69 L71
+L69:
+  const r2 int 5
+  return r2
+L71:
+  const r2 int 1
+  do r2 getitem r1 r2
+  const r3 text "*"
+  do r2 eq r2 r3
+  branch r2 L81 L76
+L76:
+  const r3 int 1
+  do r3 getitem r1 r3
+  const r4 text "//"
+  do r3 eq r3 r4
+  copy r2 r3
+L81:
+  branch r2 L87 L82
+L82:
+  const r3 int 1
+  do r3 getitem r1 r3
+  const r4 text "%"
+  do r3 eq r3 r4
+  copy r2 r3
+L87:
+  branch r2 L88 L90
+L88:
+  const r2 int 6
+  return r2
+L90:
+  const r2 int 0
+  return r2
+  const r2 None
+  return r2
+
+sprig code 1
+args 5
+registers 8
+  const r5 text "+"
+  do r5 eq r1 r5
+  branch r5 L3 L9
+L3:
+  const r5 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r6 text "do"
+  const r7 text "add"
+  do r6 list.new r6 r4 r7 r2 r3
+  call r5 r5 r0 r6
+  jump L97
+L9:
+  const r5 text "-"
+  do r5 eq r1 r5
+  branch r5 L12 L18
+L12:
+  const r5 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r6 text "do"
+  const r7 text "sub"
+  do r6 list.new r6 r4 r7 r2 r3
+  call r5 r5 r0 r6
+  jump L97
+L18:
+  const r5 text "*"
+  do r5 eq r1 r5
+  branch r5 L21 L27
+L21:
+  const r5 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r6 text "do"
+  const r7 text "mul"
+  do r6 list.new r6 r4 r7 r2 r3
+  call r5 r5 r0 r6
+  jump L97
+L27:
+  const r5 text "//"
+  do r5 eq r1 r5
+  branch r5 L30 L36
+L30:
+  const r5 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r6 text "do"
+  const r7 text "floordiv"
+  do r6 list.new r6 r4 r7 r2 r3
+  call r5 r5 r0 r6
+  jump L97
+L36:
+  const r5 text "%"
+  do r5 eq r1 r5
+  branch r5 L39 L45
+L39:
+  const r5 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r6 text "do"
+  const r7 text "mod"
+  do r6 list.new r6 r4 r7 r2 r3
+  call r5 r5 r0 r6
+  jump L97
+L45:
+  const r5 text "<"
+  do r5 eq r1 r5
+  branch r5 L48 L54
+L48:
+  const r5 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r6 text "do"
+  const r7 text "lt"
+  do r6 list.new r6 r4 r7 r2 r3
+  call r5 r5 r0 r6
+  jump L97
+L54:
+  const r5 text ">"
+  do r5 eq r1 r5
+  branch r5 L57 L63
+L57:
+  const r5 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r6 text "do"
+  const r7 text "lt"
+  do r6 list.new r6 r4 r7 r3 r2
+  call r5 r5 r0 r6
+  jump L97
+L63:
+  const r5 text "=="
+  do r5 eq r1 r5
+  branch r5 L66 L72
+L66:
+  const r5 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r6 text "do"
+  const r7 text "eq"
+  do r6 list.new r6 r4 r7 r2 r3
+  call r5 r5 r0 r6
+  jump L97
+L72:
+  const r5 text "<="
+  do r5 eq r1 r5
+  branch r5 L75 L81
+L75:
+  const r5 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r6 text "do"
+  const r7 text "le"
+  do r6 list.new r6 r4 r7 r2 r3
+  call r5 r5 r0 r6
+  jump L97
+L81:
+  const r5 text ">="
+  do r5 eq r1 r5
+  branch r5 L84 L90
+L84:
+  const r5 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r6 text "do"
+  const r7 text "le"
+  do r6 list.new r6 r4 r7 r3 r2
+  call r5 r5 r0 r6
+  jump L97
+L90:
+  const r5 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r6 text "do"
+  const r7 text "eq"
+  do r6 list.new r6 r4 r7 r2 r3
+  call r5 r5 r0 r6
+  const r5 code a2718db32e71eaac7f088bcdcb686bc81118c5f2c178de9b8495a2b9d5d41dc9_1257
+  call r5 r5 r0 r4 r4
+L97:
+  const r5 None
+  return r5
+
+sprig code 1
+args 2
+registers 17
+  const r11 int 3
+  do r11 getitem r0 r11
+  copy r2 r11
+  const r11 int 0
+  do r11 getitem r0 r11
+  const r12 int 1
+  do r12 getitem r0 r12
+  do r11 getitem r11 r12
+  copy r3 r11
+  copy r4 r2
+  const r11 int 1
+  do r11 getitem r0 r11
+  const r12 int 1
+  do r11 add r11 r12
+  const r12 int 1
+  do r12 setitem r0 r12 r11
+  const r11 int 0
+  do r11 getitem r3 r11
+  const r12 text "int"
+  do r11 eq r11 r12
+  branch r11 L26 L21
+L21:
+  const r12 int 0
+  do r12 getitem r3 r12
+  const r13 text "text"
+  do r12 eq r12 r13
+  copy r11 r12
+L26:
+  branch r11 L27 L36
+L27:
+  const r11 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r12 text "const"
+  const r13 code 816a2f97b0804a0330b38c68449ee712258af082a78268e1b71b7c31402d0297_347
+  call r13 r13 r0 r2
+  const r14 int 1
+  do r14 getitem r3 r14
+  do r12 list.new r12 r13 r14
+  call r11 r11 r0 r12
+  jump L408
+L36:
+  const r11 int 0
+  do r11 getitem r3 r11
+  const r12 text "op"
+  do r11 eq r11 r12
+  branch r11 L41 L46
+L41:
+  const r12 int 1
+  do r12 getitem r3 r12
+  const r13 text "-"
+  do r12 eq r12 r13
+  copy r11 r12
+L46:
+  branch r11 L47 L91
+L47:
+  const r11 int 0
+  do r11 getitem r0 r11
+  const r12 int 1
+  do r12 getitem r0 r12
+  do r11 getitem r11 r12
+  const r12 int 0
+  do r11 getitem r11 r12
+  const r12 text "int"
+  do r11 eq r11 r12
+  branch r11 L57 L79
+L57:
+  const r11 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r12 text "const"
+  const r13 code 816a2f97b0804a0330b38c68449ee712258af082a78268e1b71b7c31402d0297_347
+  call r13 r13 r0 r2
+  const r14 int 0
+  const r15 int 0
+  do r15 getitem r0 r15
+  const r16 int 1
+  do r16 getitem r0 r16
+  do r15 getitem r15 r16
+  const r16 int 1
+  do r15 getitem r15 r16
+  do r14 sub r14 r15
+  do r12 list.new r12 r13 r14
+  call r11 r11 r0 r12
+  const r11 int 1
+  do r11 getitem r0 r11
+  const r12 int 1
+  do r11 add r11 r12
+  const r12 int 1
+  do r12 setitem r0 r12 r11
+  jump L90
+L79:
+  self r11
+  const r12 int 7
+  call r11 r11 r0 r12
+  copy r5 r11
+  const r11 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r12 text "do"
+  const r13 code 816a2f97b0804a0330b38c68449ee712258af082a78268e1b71b7c31402d0297_347
+  call r13 r13 r0 r2
+  const r14 text "neg"
+  do r12 list.new r12 r13 r14 r5
+  call r11 r11 r0 r12
+L90:
+  jump L408
+L91:
+  const r11 int 0
+  do r11 getitem r3 r11
+  const r12 text "op"
+  do r11 eq r11 r12
+  branch r11 L96 L101
+L96:
+  const r12 int 1
+  do r12 getitem r3 r12
+  const r13 text "("
+  do r12 eq r12 r13
+  copy r11 r12
+L101:
+  branch r11 L102 L111
+L102:
+  self r11
+  const r12 int 1
+  call r11 r11 r0 r12
+  copy r4 r11
+  const r11 code b93edf842504fcb4135eb3a7356f714fb445871acc2524aec454104bce3c539a_572
+  const r12 text "op"
+  const r13 text ")"
+  call r11 r11 r0 r12 r13
+  jump L408
+L111:
+  const r11 int 0
+  do r11 getitem r3 r11
+  const r12 text "op"
+  do r11 eq r11 r12
+  branch r11 L116 L121
+L116:
+  const r12 int 1
+  do r12 getitem r3 r12
+  const r13 text "["
+  do r12 eq r12 r13
+  copy r11 r12
+L121:
+  branch r11 L122 L164
+L122:
+  const r11 text "do"
+  const r12 text "list.new"
+  do r11 list.new r11 r2 r12
+  copy r6 r11
+L126:
+  const r11 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r12 text "op"
+  const r13 text "]"
+  call r11 r11 r0 r12 r13
+  branch r11 L131 L133
+L131:
+  const r11 False
+  jump L134
+L133:
+  const r11 True
+L134:
+  branch r11 L135 L153
+L135:
+  self r11
+  const r12 int 1
+  call r11 r11 r0 r12
+  do r11 append r6 r11
+  const r11 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r12 text "op"
+  const r13 text "]"
+  call r11 r11 r0 r12 r13
+  branch r11 L144 L146
+L144:
+  const r11 False
+  jump L147
+L146:
+  const r11 True
+L147:
+  branch r11 L148 L152
+L148:
+  const r11 code b93edf842504fcb4135eb3a7356f714fb445871acc2524aec454104bce3c539a_572
+  const r12 text "op"
+  const r13 text ","
+  call r11 r11 r0 r12 r13
+L152:
+  jump L126
+L153:
+  const r11 int 1
+  do r11 getitem r0 r11
+  const r12 int 1
+  do r11 add r11 r12
+  const r12 int 1
+  do r12 setitem r0 r12 r11
+  const r11 code 816a2f97b0804a0330b38c68449ee712258af082a78268e1b71b7c31402d0297_347
+  call r11 r11 r0 r2
+  const r11 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  call r11 r11 r0 r6
+  jump L408
+L164:
+  const r11 int 0
+  do r11 getitem r3 r11
+  const r12 text "name"
+  do r11 eq r11 r12
+  branch r11 L169 L174
+L169:
+  const r12 int 1
+  do r12 getitem r3 r12
+  const r13 text "not"
+  do r12 eq r12 r13
+  copy r11 r12
+L174:
+  branch r11 L175 L191
+L175:
+  const r11 int 3
+  do r11 lt r11 r1
+  branch r11 L178 L182
+L178:
+  const r11 text "not needs parentheses here"
+  const r12 int 2
+  do r12 getitem r3 r12
+  do r11 fail r11 r12
+L182:
+  self r11
+  const r12 int 3
+  call r11 r11 r0 r12
+  copy r5 r11
+  const r11 code a2718db32e71eaac7f088bcdcb686bc81118c5f2c178de9b8495a2b9d5d41dc9_1257
+  const r12 code 816a2f97b0804a0330b38c68449ee712258af082a78268e1b71b7c31402d0297_347
+  call r12 r12 r0 r2
+  call r11 r11 r0 r5 r12
+  jump L408
+L191:
+  const r11 int 0
+  do r11 getitem r3 r11
+  const r12 text "name"
+  do r11 eq r11 r12
+  branch r11 L196 L211
+L196:
+  const r12 code e57e9eeefb45105a3fb3a7f37dd667e494f2f67c16c9cb0d8376b2b035594c74_319
+  const r13 text "None"
+  const r14 text "True"
+  const r15 text "False"
+  do r13 list.new r13 r14 r15
+  const r14 int 1
+  do r14 getitem r3 r14
+  call r12 r12 r13 r14
+  const r13 int -1
+  do r12 eq r12 r13
+  branch r12 L207 L209
+L207:
+  const r12 False
+  jump L210
+L209:
+  const r12 True
+L210:
+  copy r11 r12
+L211:
+  branch r11 L212 L236
+L212:
+  const r11 int 1
+  do r11 getitem r3 r11
+  const r12 text "None"
+  do r11 eq r11 r12
+  branch r11 L217 L225
+L217:
+  const r11 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r12 text "const"
+  const r13 code 816a2f97b0804a0330b38c68449ee712258af082a78268e1b71b7c31402d0297_347
+  call r13 r13 r0 r2
+  const r14 None
+  do r12 list.new r12 r13 r14
+  call r11 r11 r0 r12
+  jump L235
+L225:
+  const r11 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r12 text "const"
+  const r13 code 816a2f97b0804a0330b38c68449ee712258af082a78268e1b71b7c31402d0297_347
+  call r13 r13 r0 r2
+  const r14 int 1
+  do r14 getitem r3 r14
+  const r15 text "True"
+  do r14 eq r14 r15
+  do r12 list.new r12 r13 r14
+  call r11 r11 r0 r12
+L235:
+  jump L408
+L236:
+  const r11 int 0
+  do r11 getitem r3 r11
+  const r12 text "name"
+  do r11 eq r11 r12
+  branch r11 L241 L254
+L241:
+  const r12 code e57e9eeefb45105a3fb3a7f37dd667e494f2f67c16c9cb0d8376b2b035594c74_319
+  const r13 int 5
+  do r13 getitem r0 r13
+  const r14 int 1
+  do r14 getitem r3 r14
+  call r12 r12 r13 r14
+  const r13 int -1
+  do r12 eq r12 r13
+  branch r12 L250 L252
+L250:
+  const r12 False
+  jump L253
+L252:
+  const r12 True
+L253:
+  copy r11 r12
+L254:
+  branch r11 L255 L263
+L255:
+  const r11 code e57e9eeefb45105a3fb3a7f37dd667e494f2f67c16c9cb0d8376b2b035594c74_319
+  const r12 int 5
+  do r12 getitem r0 r12
+  const r13 int 1
+  do r13 getitem r3 r13
+  call r11 r11 r12 r13
+  copy r4 r11
+  jump L408
+L263:
+  const r11 int 0
+  do r11 getitem r3 r11
+  const r12 text "name"
+  do r11 eq r11 r12
+  branch r11 L268 L274
+L268:
+  const r12 int 1
+  do r12 getitem r3 r12
+  const r13 int 7
+  do r13 getitem r0 r13
+  do r12 eq r12 r13
+  copy r11 r12
+L274:
+  branch r11 L275 L282
+L275:
+  const r11 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r12 text "self"
+  const r13 code 816a2f97b0804a0330b38c68449ee712258af082a78268e1b71b7c31402d0297_347
+  call r13 r13 r0 r2
+  do r12 list.new r12 r13
+  call r11 r11 r0 r12
+  jump L408
+L282:
+  const r11 int 0
+  do r11 getitem r3 r11
+  const r12 text "name"
+  do r11 eq r11 r12
+  branch r11 L287 L404
+L287:
+  const r11 int 6
+  do r11 getitem r0 r11
+  do r11 len r11
+  const r12 int 1
+  do r11 sub r11 r12
+  copy r7 r11
+L293:
+  const r11 int -1
+  do r11 lt r11 r7
+  branch r11 L296 L309
+L296:
+  const r12 int 6
+  do r12 getitem r0 r12
+  do r12 getitem r12 r7
+  const r13 int 0
+  do r12 getitem r12 r13
+  const r13 int 1
+  do r13 getitem r3 r13
+  do r12 eq r12 r13
+  branch r12 L305 L307
+L305:
+  const r12 False
+  jump L308
+L307:
+  const r12 True
+L308:
+  copy r11 r12
+L309:
+  branch r11 L310 L314
+L310:
+  const r11 int 1
+  do r11 sub r7 r11
+  copy r7 r11
+  jump L293
+L314:
+  const r11 int -1
+  do r11 lt r11 r7
+  branch r11 L317 L329
+L317:
+  const r11 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r12 text "const"
+  const r13 code 816a2f97b0804a0330b38c68449ee712258af082a78268e1b71b7c31402d0297_347
+  call r13 r13 r0 r2
+  const r14 int 6
+  do r14 getitem r0 r14
+  do r14 getitem r14 r7
+  const r15 int 1
+  do r14 getitem r14 r15
+  do r12 list.new r12 r13 r14
+  call r11 r11 r0 r12
+  jump L403
+L329:
+  const r11 code 6d7eaad9e7743f46a453434b679f91ee0ce7743c9bfaba95d9d7e2f1b6a07071_509
+  const r12 int 1
+  do r12 getitem r3 r12
+  call r11 r11 r12
+  const r12 text ""
+  do r11 eq r11 r12
+  branch r11 L336 L338
+L336:
+  const r11 False
+  jump L339
+L338:
+  const r11 True
+L339:
+  branch r11 L340 L345
+L340:
+  const r12 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r13 text "op"
+  const r14 text "("
+  call r12 r12 r0 r13 r14
+  copy r11 r12
+L345:
+  branch r11 L346 L397
+L346:
+  const r11 int 1
+  do r11 getitem r0 r11
+  const r12 int 1
+  do r11 add r11 r12
+  const r12 int 1
+  do r12 setitem r0 r12 r11
+  const r11 text "do"
+  const r12 code 6d7eaad9e7743f46a453434b679f91ee0ce7743c9bfaba95d9d7e2f1b6a07071_509
+  const r13 int 1
+  do r13 getitem r3 r13
+  call r12 r12 r13
+  do r11 list.new r11 r2 r12
+  copy r6 r11
+L359:
+  const r11 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r12 text "op"
+  const r13 text ")"
+  call r11 r11 r0 r12 r13
+  branch r11 L364 L366
+L364:
+  const r11 False
+  jump L367
+L366:
+  const r11 True
+L367:
+  branch r11 L368 L386
+L368:
+  self r11
+  const r12 int 1
+  call r11 r11 r0 r12
+  do r11 append r6 r11
+  const r11 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r12 text "op"
+  const r13 text ")"
+  call r11 r11 r0 r12 r13
+  branch r11 L377 L379
+L377:
+  const r11 False
+  jump L380
+L379:
+  const r11 True
+L380:
+  branch r11 L381 L385
+L381:
+  const r11 code b93edf842504fcb4135eb3a7356f714fb445871acc2524aec454104bce3c539a_572
+  const r12 text "op"
+  const r13 text ","
+  call r11 r11 r0 r12 r13
+L385:
+  jump L359
+L386:
+  const r11 int 1
+  do r11 getitem r0 r11
+  const r12 int 1
+  do r11 add r11 r12
+  const r12 int 1
+  do r12 setitem r0 r12 r11
+  const r11 code 816a2f97b0804a0330b38c68449ee712258af082a78268e1b71b7c31402d0297_347
+  call r11 r11 r0 r2
+  const r11 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  call r11 r11 r0 r6
+  jump L403
+L397:
+  const r11 text "unknown name"
+  const r12 int 1
+  do r12 getitem r3 r12
+  const r13 int 2
+  do r13 getitem r3 r13
+  do r11 fail r11 r12 r13
+L403:
+  jump L408
+L404:
+  const r11 text "expected a value"
+  const r12 int 2
+  do r12 getitem r3 r12
+  do r11 fail r11 r12
+L408:
+  const r11 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r12 text "op"
+  const r13 text "("
+  call r11 r11 r0 r12 r13
+  branch r11 L418 L413
+L413:
+  const r12 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r13 text "op"
+  const r14 text "["
+  call r12 r12 r0 r13 r14
+  copy r11 r12
+L418:
+  branch r11 L424 L419
+L419:
+  const r12 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r13 text "op"
+  const r14 text "."
+  call r12 r12 r0 r13 r14
+  copy r11 r12
+L424:
+  branch r11 L425 L547
+L425:
+  const r11 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r12 text "op"
+  const r13 text "("
+  call r11 r11 r0 r12 r13
+  branch r11 L430 L473
+L430:
+  const r11 int 1
+  do r11 getitem r0 r11
+  const r12 int 1
+  do r11 add r11 r12
+  const r12 int 1
+  do r12 setitem r0 r12 r11
+  const r11 text "call"
+  do r11 list.new r11 r2 r4
+  copy r6 r11
+L439:
+  const r11 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r12 text "op"
+  const r13 text ")"
+  call r11 r11 r0 r12 r13
+  branch r11 L444 L446
+L444:
+  const r11 False
+  jump L447
+L446:
+  const r11 True
+L447:
+  branch r11 L448 L466
+L448:
+  self r11
+  const r12 int 1
+  call r11 r11 r0 r12
+  do r11 append r6 r11
+  const r11 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r12 text "op"
+  const r13 text ")"
+  call r11 r11 r0 r12 r13
+  branch r11 L457 L459
+L457:
+  const r11 False
+  jump L460
+L459:
+  const r11 True
+L460:
+  branch r11 L461 L465
+L461:
+  const r11 code b93edf842504fcb4135eb3a7356f714fb445871acc2524aec454104bce3c539a_572
+  const r12 text "op"
+  const r13 text ","
+  call r11 r11 r0 r12 r13
+L465:
+  jump L439
+L466:
+  const r11 int 1
+  do r11 getitem r0 r11
+  const r12 int 1
+  do r11 add r11 r12
+  const r12 int 1
+  do r12 setitem r0 r12 r11
+  jump L541
+L473:
+  const r11 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r12 text "op"
+  const r13 text "["
+  call r11 r11 r0 r12 r13
+  branch r11 L478 L516
+L478:
+  const r11 int 1
+  do r11 getitem r0 r11
+  const r12 int 1
+  do r11 add r11 r12
+  const r12 int 1
+  do r12 setitem r0 r12 r11
+  self r11
+  const r12 int 1
+  call r11 r11 r0 r12
+  copy r5 r11
+  const r11 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r12 text "op"
+  const r13 text ":"
+  call r11 r11 r0 r12 r13
+  branch r11 L493 L507
+L493:
+  const r11 int 1
+  do r11 getitem r0 r11
+  const r12 int 1
+  do r11 add r11 r12
+  const r12 int 1
+  do r12 setitem r0 r12 r11
+  const r11 text "do"
+  const r12 text "slice"
+  self r13
+  const r14 int 1
+  call r13 r13 r0 r14
+  do r11 list.new r11 r2 r12 r4 r5 r13
+  copy r6 r11
+  jump L511
+L507:
+  const r11 text "do"
+  const r12 text "getitem"
+  do r11 list.new r11 r2 r12 r4 r5
+  copy r6 r11
+L511:
+  const r11 code b93edf842504fcb4135eb3a7356f714fb445871acc2524aec454104bce3c539a_572
+  const r12 text "op"
+  const r13 text "]"
+  call r11 r11 r0 r12 r13
+  jump L541
+L516:
+  const r11 int 1
+  do r11 getitem r0 r11
+  const r12 int 1
+  do r11 add r11 r12
+  const r12 int 1
+  do r12 setitem r0 r12 r11
+  const r11 code b93edf842504fcb4135eb3a7356f714fb445871acc2524aec454104bce3c539a_572
+  const r12 text "name"
+  const r13 text "append"
+  call r11 r11 r0 r12 r13
+  const r11 code b93edf842504fcb4135eb3a7356f714fb445871acc2524aec454104bce3c539a_572
+  const r12 text "op"
+  const r13 text "("
+  call r11 r11 r0 r12 r13
+  const r11 text "do"
+  const r12 text "append"
+  self r13
+  const r14 int 1
+  call r13 r13 r0 r14
+  do r11 list.new r11 r2 r12 r4 r13
+  copy r6 r11
+  const r11 code b93edf842504fcb4135eb3a7356f714fb445871acc2524aec454104bce3c539a_572
+  const r12 text "op"
+  const r13 text ")"
+  call r11 r11 r0 r12 r13
+L541:
+  const r11 code 816a2f97b0804a0330b38c68449ee712258af082a78268e1b71b7c31402d0297_347
+  call r11 r11 r0 r2
+  copy r4 r11
+  const r11 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  call r11 r11 r0 r6
+  jump L408
+L547:
+  const r11 code c0d012e7fe261e403496aff8cfccfc0efcc4ab1b8ff94a0e42272a146d32d676_1931
+  call r11 r11 r0
+  copy r8 r11
+L550:
+  const r11 int 0
+  do r11 lt r11 r8
+  branch r11 L553 L559
+L553:
+  do r12 lt r8 r1
+  branch r12 L555 L557
+L555:
+  const r12 False
+  jump L558
+L557:
+  const r12 True
+L558:
+  copy r11 r12
+L559:
+  branch r11 L560 L687
+L560:
+  const r11 int 0
+  do r11 getitem r0 r11
+  const r12 int 1
+  do r12 getitem r0 r12
+  do r11 getitem r11 r12
+  copy r9 r11
+  const r11 int 1
+  do r11 getitem r0 r11
+  const r12 int 1
+  do r11 add r11 r12
+  const r12 int 1
+  do r12 setitem r0 r12 r11
+  const r11 int 3
+  do r11 lt r8 r11
+  branch r11 L575 L653
+L575:
+  do r11 eq r4 r2
+  branch r11 L577 L579
+L577:
+  const r11 False
+  jump L580
+L579:
+  const r11 True
+L580:
+  branch r11 L581 L585
+L581:
+  const r11 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r12 text "copy"
+  do r12 list.new r12 r2 r4
+  call r11 r11 r0 r12
+L585:
+  const r11 code 816a2f97b0804a0330b38c68449ee712258af082a78268e1b71b7c31402d0297_347
+  call r11 r11 r0 r2
+  copy r4 r11
+  const r11 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r12 text "branch"
+  const r13 int 0
+  const r14 int 0
+  do r12 list.new r12 r2 r13 r14
+  call r11 r11 r0 r12
+  copy r10 r11
+  const r11 int 2
+  do r11 eq r8 r11
+  branch r11 L598 L607
+L598:
+  const r11 int 2
+  do r11 getitem r0 r11
+  do r11 len r11
+  const r12 int 2
+  do r12 getitem r0 r12
+  do r12 getitem r12 r10
+  const r13 int 2
+  do r12 setitem r12 r13 r11
+  jump L615
+L607:
+  const r11 int 2
+  do r11 getitem r0 r11
+  do r11 len r11
+  const r12 int 2
+  do r12 getitem r0 r12
+  do r12 getitem r12 r10
+  const r13 int 3
+  do r12 setitem r12 r13 r11
+L615:
+  self r11
+  const r12 int 1
+  do r12 add r8 r12
+  call r11 r11 r0 r12
+  copy r5 r11
+  do r11 eq r5 r2
+  branch r11 L622 L624
+L622:
+  const r11 False
+  jump L625
+L624:
+  const r11 True
+L625:
+  branch r11 L626 L630
+L626:
+  const r11 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r12 text "copy"
+  do r12 list.new r12 r2 r5
+  call r11 r11 r0 r12
+L630:
+  const r11 int 2
+  do r11 eq r8 r11
+  branch r11 L633 L642
+L633:
+  const r11 int 2
+  do r11 getitem r0 r11
+  do r11 len r11
+  const r12 int 2
+  do r12 getitem r0 r12
+  do r12 getitem r12 r10
+  const r13 int 3
+  do r12 setitem r12 r13 r11
+  jump L650
+L642:
+  const r11 int 2
+  do r11 getitem r0 r11
+  do r11 len r11
+  const r12 int 2
+  do r12 getitem r0 r12
+  do r12 getitem r12 r10
+  const r13 int 2
+  do r12 setitem r12 r13 r11
+L650:
+  const r11 code 816a2f97b0804a0330b38c68449ee712258af082a78268e1b71b7c31402d0297_347
+  call r11 r11 r0 r2
+  jump L665
+L653:
+  self r11
+  const r12 int 1
+  do r12 add r8 r12
+  call r11 r11 r0 r12
+  copy r5 r11
+  const r11 code 937beb482b6ed7beb4a6fbaaa5586893e7cec9604caeb67384748828132b4a6f_2921
+  const r12 int 1
+  do r12 getitem r9 r12
+  const r13 code 816a2f97b0804a0330b38c68449ee712258af082a78268e1b71b7c31402d0297_347
+  call r13 r13 r0 r2
+  call r11 r11 r0 r12 r4 r5 r13
+  copy r4 r2
+L665:
+  const r11 int 4
+  do r11 eq r8 r11
+  branch r11 L668 L673
+L668:
+  const r12 code c0d012e7fe261e403496aff8cfccfc0efcc4ab1b8ff94a0e42272a146d32d676_1931
+  call r12 r12 r0
+  const r13 int 4
+  do r12 eq r12 r13
+  copy r11 r12
+L673:
+  branch r11 L674 L683
+L674:
+  const r11 text "one comparison at a time"
+  const r12 int 0
+  do r12 getitem r0 r12
+  const r13 int 1
+  do r13 getitem r0 r13
+  do r12 getitem r12 r13
+  const r13 int 2
+  do r12 getitem r12 r13
+  do r11 fail r11 r12
+L683:
+  const r11 code c0d012e7fe261e403496aff8cfccfc0efcc4ab1b8ff94a0e42272a146d32d676_1931
+  call r11 r11 r0
+  copy r8 r11
+  jump L550
+L687:
+  return r4
+  const r11 None
+  return r11
+
+sprig code 1
+args 1
+registers 11
+  do r4 list.new
+  copy r1 r4
+  const r4 code f77e9cfcda95e42fd8d1dde5353793f49a7ed0a59d6daa3ced0ed17a15c50677_3571
+  const r5 int 0
+  call r4 r4 r0 r5 r1
+  const r4 text "end"
+  const r5 text "end"
+  do r6 len r0
+  do r4 list.new r4 r5 r6
+  do r4 append r1 r4
+  const r4 int 0
+  do r5 list.new
+  const r6 int 0
+  const r7 int 0
+  do r8 list.new
+  do r9 list.new
+  const r10 text ""
+  do r4 list.new r1 r4 r5 r6 r7 r8 r9 r10
+  copy r2 r4
+  const r4 code 7b08a9aa966c0ef07a3d4dbf72e9f89a80005fb3bcbfbb46167f65cf4fa176f5_18890
+  const r5 int 1
+  call r4 r4 r2 r5
+  copy r3 r4
+  const r4 code b93edf842504fcb4135eb3a7356f714fb445871acc2524aec454104bce3c539a_572
+  const r5 text "line"
+  const r6 text "line"
+  call r4 r4 r2 r5 r6
+  const r4 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r5 text "return"
+  do r5 list.new r5 r3
+  call r4 r4 r2 r5
+  const r4 int 0
+  const r5 int 4
+  do r5 getitem r2 r5
+  const r6 int 2
+  do r6 getitem r2 r6
+  do r4 code.new r4 r5 r6
+  return r4
+  const r4 None
+  return r4
+
+sprig code 1
+args 1
+registers 8
+  do r5 list.new
+  copy r1 r5
+  const r5 int 0
+  copy r2 r5
+  const r5 int 0
+  copy r3 r5
+L6:
+  do r5 len r0
+  do r5 lt r3 r5
+  branch r5 L9 L84
+L9:
+  copy r4 r3
+L10:
+  do r5 len r0
+  do r5 lt r3 r5
+  branch r5 L13 L17
+L13:
+  do r6 getitem r0 r3
+  const r7 text " "
+  do r6 eq r6 r7
+  copy r5 r6
+L17:
+  branch r5 L18 L22
+L18:
+  const r5 int 1
+  do r5 add r3 r5
+  copy r3 r5
+  jump L10
+L22:
+  do r5 len r0
+  do r5 eq r3 r5
+  branch r5 L30 L25
+L25:
+  do r6 getitem r0 r3
+  do r6 ord r6
+  const r7 int 10
+  do r6 eq r6 r7
+  copy r5 r6
+L30:
+  branch r5 L35 L31
+L31:
+  do r6 getitem r0 r3
+  const r7 text "#"
+  do r6 eq r6 r7
+  copy r5 r6
+L35:
+  branch r5 L36 L42
+L36:
+  const r5 code 67b4a1ef89a8b6bdfd9ec79bbaefbc3d7bc27075e4adcdcbaf1df5b4394dce55_816
+  call r5 r5 r0 r3
+  const r6 int 1
+  do r5 add r5 r6
+  copy r3 r5
+  jump L83
+L42:
+  do r5 sub r3 r4
+  const r6 int 4
+  do r5 mod r5 r6
+  const r6 int 0
+  do r5 eq r5 r6
+  branch r5 L48 L50
+L48:
+  const r5 False
+  jump L51
+L50:
+  const r5 True
+L51:
+  branch r5 L52 L54
+L52:
+  const r5 text "indentation goes by four spaces"
+  do r5 fail r5 r3
+L54:
+  do r5 sub r3 r4
+  const r6 int 4
+  do r5 floordiv r5 r6
+  do r5 lt r2 r5
+  branch r5 L59 L67
+L59:
+  const r5 text "in"
+  const r6 text "in"
+  do r5 list.new r5 r6 r3
+  do r5 append r1 r5
+  const r5 int 1
+  do r5 add r2 r5
+  copy r2 r5
+  jump L54
+L67:
+  do r5 sub r3 r4
+  const r6 int 4
+  do r5 floordiv r5 r6
+  do r5 lt r5 r2
+  branch r5 L72 L80
+L72:
+  const r5 text "out"
+  const r6 text "out"
+  do r5 list.new r5 r6 r3
+  do r5 append r1 r5
+  const r5 int 1
+  do r5 sub r2 r5
+  copy r2 r5
+  jump L67
+L80:
+  const r5 code f77e9cfcda95e42fd8d1dde5353793f49a7ed0a59d6daa3ced0ed17a15c50677_3571
+  call r5 r5 r0 r3 r1
+  copy r3 r5
+L83:
+  jump L6
+L84:
+  const r5 int 0
+  do r5 lt r5 r2
+  branch r5 L87 L95
+L87:
+  const r5 text "out"
+  const r6 text "out"
+  do r5 list.new r5 r6 r3
+  do r5 append r1 r5
+  const r5 int 1
+  do r5 sub r2 r5
+  copy r2 r5
+  jump L84
+L95:
+  const r5 text "end"
+  const r6 text "end"
+  do r5 list.new r5 r6 r3
+  do r5 append r1 r5
+  return r1
+  const r5 None
+  return r5
+
+sprig code 1
+args 2
+registers 38
+  const r3 text "False"
+  const r4 text "None"
+  const r5 text "True"
+  const r6 text "and"
+  const r7 text "as"
+  const r8 text "assert"
+  const r9 text "async"
+  const r10 text "await"
+  const r11 text "break"
+  const r12 text "class"
+  const r13 text "continue"
+  const r14 text "def"
+  const r15 text "del"
+  const r16 text "elif"
+  const r17 text "else"
+  const r18 text "except"
+  const r19 text "finally"
+  const r20 text "for"
+  const r21 text "from"
+  const r22 text "global"
+  const r23 text "if"
+  const r24 text "import"
+  const r25 text "in"
+  const r26 text "is"
+  const r27 text "lambda"
+  const r28 text "nonlocal"
+  const r29 text "not"
+  const r30 text "or"
+  const r31 text "pass"
+  const r32 text "raise"
+  const r33 text "return"
+  const r34 text "try"
+  const r35 text "while"
+  const r36 text "with"
+  const r37 text "yield"
+  do r3 list.new r3 r4 r5 r6 r7 r8 r9 r10 r11 r12 r13 r14 r15 r16 r17 r18 r19 r20 r21 r22 r23 r24 r25 r26 r27 r28 r29 r30 r31 r32 r33 r34 r35 r36 r37
+  copy r2 r3
+  const r3 code e57e9eeefb45105a3fb3a7f37dd667e494f2f67c16c9cb0d8376b2b035594c74_319
+  call r3 r3 r2 r0
+  const r4 int -1
+  do r3 eq r3 r4
+  branch r3 L42 L44
+L42:
+  const r3 False
+  jump L45
+L44:
+  const r3 True
+L45:
+  branch r3 L46 L48
+L46:
+  const r3 text "this word cannot be a name"
+  do r3 fail r3 r0 r1
+L48:
+  return r0
+  const r3 None
+  return r3
+
+sprig code 1
+args 1
+registers 5
+  const r2 int 1
+  do r2 getitem r0 r2
+  copy r1 r2
+L3:
+  const r2 int 0
+  do r2 getitem r0 r2
+  do r2 getitem r2 r1
+  const r3 int 0
+  do r2 getitem r2 r3
+  const r3 text "line"
+  do r2 eq r2 r3
+  branch r2 L11 L13
+L11:
+  const r2 False
+  jump L14
+L13:
+  const r2 True
+L14:
+  branch r2 L15 L37
+L15:
+  const r2 int 0
+  do r2 getitem r0 r2
+  do r2 getitem r2 r1
+  const r3 int 0
+  do r2 getitem r2 r3
+  const r3 text "op"
+  do r2 eq r2 r3
+  branch r2 L23 L31
+L23:
+  const r3 int 0
+  do r3 getitem r0 r3
+  do r3 getitem r3 r1
+  const r4 int 1
+  do r3 getitem r3 r4
+  const r4 text "="
+  do r3 eq r3 r4
+  copy r2 r3
+L31:
+  branch r2 L32 L33
+L32:
+  return r1
+L33:
+  const r2 int 1
+  do r2 add r1 r2
+  copy r1 r2
+  jump L3
+L37:
+  const r2 int -1
+  return r2
+  const r2 None
+  return r2
+
+sprig code 1
+args 1
+registers 13
+  const r7 int 1
+  do r7 getitem r0 r7
+  copy r1 r7
+  const r7 code ba3a9acee1dbe492811cbf98800d029ea808697f932b783242619e14c0b597e5_813
+  call r7 r7 r0
+  copy r2 r7
+  const r7 int -1
+  do r7 eq r2 r7
+  branch r7 L9 L13
+L9:
+  const r7 code 7b08a9aa966c0ef07a3d4dbf72e9f89a80005fb3bcbfbb46167f65cf4fa176f5_18890
+  const r8 int 1
+  call r7 r7 r0 r8
+  jump L137
+L13:
+  const r7 int 1
+  do r7 add r2 r7
+  const r8 int 1
+  do r8 setitem r0 r8 r7
+  const r7 code 7b08a9aa966c0ef07a3d4dbf72e9f89a80005fb3bcbfbb46167f65cf4fa176f5_18890
+  const r8 int 1
+  call r7 r7 r0 r8
+  copy r3 r7
+  const r7 int 1
+  do r7 getitem r0 r7
+  copy r4 r7
+  const r7 int 1
+  do r7 setitem r0 r7 r1
+  const r7 int 1
+  do r7 add r1 r7
+  do r7 eq r7 r2
+  branch r7 L30 L38
+L30:
+  const r8 int 0
+  do r8 getitem r0 r8
+  do r8 getitem r8 r1
+  const r9 int 0
+  do r8 getitem r8 r9
+  const r9 text "name"
+  do r8 eq r8 r9
+  copy r7 r8
+L38:
+  branch r7 L39 L55
+L39:
+  const r8 code e57e9eeefb45105a3fb3a7f37dd667e494f2f67c16c9cb0d8376b2b035594c74_319
+  const r9 int 5
+  do r9 getitem r0 r9
+  const r10 int 0
+  do r10 getitem r0 r10
+  do r10 getitem r10 r1
+  const r11 int 1
+  do r10 getitem r10 r11
+  call r8 r8 r9 r10
+  const r9 int -1
+  do r8 eq r8 r9
+  branch r8 L51 L53
+L51:
+  const r8 False
+  jump L54
+L53:
+  const r8 True
+L54:
+  copy r7 r8
+L55:
+  branch r7 L56 L70
+L56:
+  const r7 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r8 text "copy"
+  const r9 code e57e9eeefb45105a3fb3a7f37dd667e494f2f67c16c9cb0d8376b2b035594c74_319
+  const r10 int 5
+  do r10 getitem r0 r10
+  const r11 int 0
+  do r11 getitem r0 r11
+  do r11 getitem r11 r1
+  const r12 int 1
+  do r11 getitem r11 r12
+  call r9 r9 r10 r11
+  do r8 list.new r8 r9 r3
+  call r7 r7 r0 r8
+  jump L135
+L70:
+  const r7 int 2
+  do r7 getitem r0 r7
+  do r7 len r7
+  copy r5 r7
+  const r7 code 7b08a9aa966c0ef07a3d4dbf72e9f89a80005fb3bcbfbb46167f65cf4fa176f5_18890
+  const r8 int 8
+  call r7 r7 r0 r8
+  const r7 int 2
+  do r7 getitem r0 r7
+  const r8 int 2
+  do r8 getitem r0 r8
+  do r8 len r8
+  const r9 int 1
+  do r8 sub r8 r9
+  do r7 getitem r7 r8
+  copy r6 r7
+  const r7 int 1
+  do r7 getitem r0 r7
+  do r7 eq r7 r2
+  branch r7 L90 L92
+L90:
+  const r7 False
+  jump L93
+L92:
+  const r7 True
+L93:
+  branch r7 L103 L94
+L94:
+  const r8 int 2
+  do r8 getitem r0 r8
+  do r8 len r8
+  do r8 lt r5 r8
+  branch r8 L99 L101
+L99:
+  const r8 False
+  jump L102
+L101:
+  const r8 True
+L102:
+  copy r7 r8
+L103:
+  branch r7 L113 L104
+L104:
+  const r8 int 0
+  do r8 getitem r6 r8
+  const r9 text "do"
+  do r8 eq r8 r9
+  branch r8 L109 L111
+L109:
+  const r8 False
+  jump L112
+L111:
+  const r8 True
+L112:
+  copy r7 r8
+L113:
+  branch r7 L123 L114
+L114:
+  const r8 int 2
+  do r8 getitem r6 r8
+  const r9 text "getitem"
+  do r8 eq r8 r9
+  branch r8 L119 L121
+L119:
+  const r8 False
+  jump L122
+L121:
+  const r8 True
+L122:
+  copy r7 r8
+L123:
+  branch r7 L124 L131
+L124:
+  const r7 text "cannot assign to this"
+  const r8 int 0
+  do r8 getitem r0 r8
+  do r8 getitem r8 r1
+  const r9 int 2
+  do r8 getitem r8 r9
+  do r7 fail r7 r8
+L131:
+  const r7 text "setitem"
+  const r8 int 2
+  do r8 setitem r6 r8 r7
+  do r7 append r6 r3
+L135:
+  const r7 int 1
+  do r7 setitem r0 r7 r4
+L137:
+  const r7 code b93edf842504fcb4135eb3a7356f714fb445871acc2524aec454104bce3c539a_572
+  const r8 text "line"
+  const r9 text "line"
+  call r7 r7 r0 r8 r9
+  const r7 None
+  return r7
+
+sprig code 1
+args 1
+registers 12
+  const r7 code b93edf842504fcb4135eb3a7356f714fb445871acc2524aec454104bce3c539a_572
+  const r8 text "op"
+  const r9 text ":"
+  call r7 r7 r0 r8 r9
+  const r7 code b93edf842504fcb4135eb3a7356f714fb445871acc2524aec454104bce3c539a_572
+  const r8 text "line"
+  const r9 text "line"
+  call r7 r7 r0 r8 r9
+  const r7 code b93edf842504fcb4135eb3a7356f714fb445871acc2524aec454104bce3c539a_572
+  const r8 text "in"
+  const r9 text "in"
+  call r7 r7 r0 r8 r9
+L12:
+  const r7 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r8 text "out"
+  const r9 text "out"
+  call r7 r7 r0 r8 r9
+  branch r7 L17 L19
+L17:
+  const r7 False
+  jump L20
+L19:
+  const r7 True
+L20:
+  branch r7 L21 L218
+L21:
+  const r7 int 5
+  do r7 getitem r0 r7
+  do r7 len r7
+  const r8 int 3
+  do r8 setitem r0 r8 r7
+  const r7 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r8 text "name"
+  const r9 text "return"
+  call r7 r7 r0 r8 r9
+  branch r7 L31 L66
+L31:
+  const r7 int 1
+  do r7 getitem r0 r7
+  const r8 int 1
+  do r7 add r7 r8
+  const r8 int 1
+  do r8 setitem r0 r8 r7
+  const r7 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r8 text "line"
+  const r9 text "line"
+  call r7 r7 r0 r8 r9
+  branch r7 L42 L53
+L42:
+  const r7 code 816a2f97b0804a0330b38c68449ee712258af082a78268e1b71b7c31402d0297_347
+  const r8 int 3
+  do r8 getitem r0 r8
+  call r7 r7 r0 r8
+  copy r1 r7
+  const r7 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r8 text "const"
+  const r9 None
+  do r8 list.new r8 r1 r9
+  call r7 r7 r0 r8
+  jump L57
+L53:
+  const r7 code 7b08a9aa966c0ef07a3d4dbf72e9f89a80005fb3bcbfbb46167f65cf4fa176f5_18890
+  const r8 int 1
+  call r7 r7 r0 r8
+  copy r1 r7
+L57:
+  const r7 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r8 text "return"
+  do r8 list.new r8 r1
+  call r7 r7 r0 r8
+  const r7 code b93edf842504fcb4135eb3a7356f714fb445871acc2524aec454104bce3c539a_572
+  const r8 text "line"
+  const r9 text "line"
+  call r7 r7 r0 r8 r9
+  jump L217
+L66:
+  const r7 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r8 text "name"
+  const r9 text "if"
+  call r7 r7 r0 r8 r9
+  branch r7 L71 L167
+L71:
+  do r7 list.new
+  copy r2 r7
+  const r7 True
+  copy r3 r7
+L75:
+  branch r3 L76 L135
+L76:
+  const r7 int 1
+  do r7 getitem r0 r7
+  const r8 int 1
+  do r7 add r7 r8
+  const r8 int 1
+  do r8 setitem r0 r8 r7
+  const r7 int 5
+  do r7 getitem r0 r7
+  do r7 len r7
+  const r8 int 3
+  do r8 setitem r0 r8 r7
+  const r7 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r8 text "branch"
+  const r9 code 7b08a9aa966c0ef07a3d4dbf72e9f89a80005fb3bcbfbb46167f65cf4fa176f5_18890
+  const r10 int 1
+  call r9 r9 r0 r10
+  const r10 int 0
+  const r11 int 0
+  do r8 list.new r8 r9 r10 r11
+  call r7 r7 r0 r8
+  copy r4 r7
+  const r7 int 2
+  do r7 getitem r0 r7
+  do r7 len r7
+  const r8 int 2
+  do r8 getitem r0 r8
+  do r8 getitem r8 r4
+  const r9 int 2
+  do r8 setitem r8 r9 r7
+  self r7
+  call r7 r7 r0
+  const r7 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r8 text "name"
+  const r9 text "elif"
+  call r7 r7 r0 r8 r9
+  copy r3 r7
+  copy r7 r3
+  branch r7 L119 L114
+L114:
+  const r8 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r9 text "name"
+  const r10 text "else"
+  call r8 r8 r0 r9 r10
+  copy r7 r8
+L119:
+  branch r7 L120 L126
+L120:
+  const r7 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r8 text "jump"
+  const r9 int 0
+  do r8 list.new r8 r9
+  call r7 r7 r0 r8
+  do r7 append r2 r7
+L126:
+  const r7 int 2
+  do r7 getitem r0 r7
+  do r7 len r7
+  const r8 int 2
+  do r8 getitem r0 r8
+  do r8 getitem r8 r4
+  const r9 int 3
+  do r8 setitem r8 r9 r7
+  jump L75
+L135:
+  const r7 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r8 text "name"
+  const r9 text "else"
+  call r7 r7 r0 r8 r9
+  branch r7 L140 L148
+L140:
+  const r7 int 1
+  do r7 getitem r0 r7
+  const r8 int 1
+  do r7 add r7 r8
+  const r8 int 1
+  do r8 setitem r0 r8 r7
+  self r7
+  call r7 r7 r0
+L148:
+  const r7 int 0
+  copy r5 r7
+L150:
+  do r7 len r2
+  do r7 lt r5 r7
+  branch r7 L153 L166
+L153:
+  const r7 int 2
+  do r7 getitem r0 r7
+  do r7 len r7
+  const r8 int 2
+  do r8 getitem r0 r8
+  do r9 getitem r2 r5
+  do r8 getitem r8 r9
+  const r9 int 1
+  do r8 setitem r8 r9 r7
+  const r7 int 1
+  do r7 add r5 r7
+  copy r5 r7
+  jump L150
+L166:
+  jump L217
+L167:
+  const r7 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r8 text "name"
+  const r9 text "while"
+  call r7 r7 r0 r8 r9
+  branch r7 L172 L215
+L172:
+  const r7 int 2
+  do r7 getitem r0 r7
+  do r7 len r7
+  copy r6 r7
+  const r7 int 1
+  do r7 getitem r0 r7
+  const r8 int 1
+  do r7 add r7 r8
+  const r8 int 1
+  do r8 setitem r0 r8 r7
+  const r7 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r8 text "branch"
+  const r9 code 7b08a9aa966c0ef07a3d4dbf72e9f89a80005fb3bcbfbb46167f65cf4fa176f5_18890
+  const r10 int 1
+  call r9 r9 r0 r10
+  const r10 int 0
+  const r11 int 0
+  do r8 list.new r8 r9 r10 r11
+  call r7 r7 r0 r8
+  copy r4 r7
+  const r7 int 2
+  do r7 getitem r0 r7
+  do r7 len r7
+  const r8 int 2
+  do r8 getitem r0 r8
+  do r8 getitem r8 r4
+  const r9 int 2
+  do r8 setitem r8 r9 r7
+  self r7
+  call r7 r7 r0
+  const r7 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r8 text "jump"
+  do r8 list.new r8 r6
+  call r7 r7 r0 r8
+  const r7 int 2
+  do r7 getitem r0 r7
+  do r7 len r7
+  const r8 int 2
+  do r8 getitem r0 r8
+  do r8 getitem r8 r4
+  const r9 int 3
+  do r8 setitem r8 r9 r7
+  jump L217
+L215:
+  const r7 code 8ae9a3577985a461ba666dfc5f7734e921bdcba4853864d2bbd0ba521cac74e1_3428
+  call r7 r7 r0
+L217:
+  jump L12
+L218:
+  const r7 int 1
+  do r7 getitem r0 r7
+  const r8 int 1
+  do r7 add r7 r8
+  const r8 int 1
+  do r8 setitem r0 r8 r7
+  const r7 None
+  return r7
+
+sprig code 1
+args 3
+registers 14
+  do r9 list.new
+  const r10 int 0
+  const r11 int 0
+  do r12 list.new
+  const r13 text ""
+  do r9 list.new r0 r1 r9 r10 r11 r12 r2 r13
+  copy r3 r9
+  const r9 code b93edf842504fcb4135eb3a7356f714fb445871acc2524aec454104bce3c539a_572
+  const r10 text "name"
+  const r11 text "def"
+  call r9 r9 r3 r10 r11
+  const r9 code 9b96d8ada774a03175938ebeeb29433150fb63c23dae5d808514c6aa9859c3af_1399
+  const r10 int 1
+  do r10 getitem r3 r10
+  do r10 getitem r0 r10
+  const r11 int 1
+  do r10 getitem r10 r11
+  const r11 int 1
+  do r11 getitem r3 r11
+  do r11 getitem r0 r11
+  const r12 int 2
+  do r11 getitem r11 r12
+  call r9 r9 r10 r11
+  copy r4 r9
+  const r9 code b93edf842504fcb4135eb3a7356f714fb445871acc2524aec454104bce3c539a_572
+  const r10 text "name"
+  call r9 r9 r3 r10 r4
+  const r9 code b93edf842504fcb4135eb3a7356f714fb445871acc2524aec454104bce3c539a_572
+  const r10 text "op"
+  const r11 text "("
+  call r9 r9 r3 r10 r11
+L31:
+  const r9 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r10 text "op"
+  const r11 text ")"
+  call r9 r9 r3 r10 r11
+  branch r9 L36 L38
+L36:
+  const r9 False
+  jump L39
+L38:
+  const r9 True
+L39:
+  branch r9 L40 L111
+L40:
+  const r9 int 1
+  do r9 getitem r3 r9
+  do r9 getitem r0 r9
+  const r10 int 0
+  do r9 getitem r9 r10
+  const r10 text "name"
+  do r9 eq r9 r10
+  branch r9 L48 L50
+L48:
+  const r9 False
+  jump L51
+L50:
+  const r9 True
+L51:
+  branch r9 L68 L52
+L52:
+  const r10 code e57e9eeefb45105a3fb3a7f37dd667e494f2f67c16c9cb0d8376b2b035594c74_319
+  const r11 int 5
+  do r11 getitem r3 r11
+  const r12 int 1
+  do r12 getitem r3 r12
+  do r12 getitem r0 r12
+  const r13 int 1
+  do r12 getitem r12 r13
+  call r10 r10 r11 r12
+  const r11 int -1
+  do r10 eq r10 r11
+  branch r10 L64 L66
+L64:
+  const r10 False
+  jump L67
+L66:
+  const r10 True
+L67:
+  copy r9 r10
+L68:
+  branch r9 L69 L76
+L69:
+  const r9 text "expected a new name"
+  const r10 int 1
+  do r10 getitem r3 r10
+  do r10 getitem r0 r10
+  const r11 int 2
+  do r10 getitem r10 r11
+  do r9 fail r9 r10
+L76:
+  const r9 int 5
+  do r9 getitem r3 r9
+  const r10 code 9b96d8ada774a03175938ebeeb29433150fb63c23dae5d808514c6aa9859c3af_1399
+  const r11 int 1
+  do r11 getitem r3 r11
+  do r11 getitem r0 r11
+  const r12 int 1
+  do r11 getitem r11 r12
+  const r12 int 1
+  do r12 getitem r3 r12
+  do r12 getitem r0 r12
+  const r13 int 2
+  do r12 getitem r12 r13
+  call r10 r10 r11 r12
+  do r9 append r9 r10
+  const r9 int 1
+  do r9 getitem r3 r9
+  const r10 int 1
+  do r9 add r9 r10
+  const r10 int 1
+  do r10 setitem r3 r10 r9
+  const r9 code 464170f845ae3d86c2fdaa8709003fb7139d5447853370b3017ad73b6637c4a5_340
+  const r10 text "op"
+  const r11 text ")"
+  call r9 r9 r3 r10 r11
+  branch r9 L102 L104
+L102:
+  const r9 False
+  jump L105
+L104:
+  const r9 True
+L105:
+  branch r9 L106 L110
+L106:
+  const r9 code b93edf842504fcb4135eb3a7356f714fb445871acc2524aec454104bce3c539a_572
+  const r10 text "op"
+  const r11 text ","
+  call r9 r9 r3 r10 r11
+L110:
+  jump L31
+L111:
+  const r9 int 1
+  do r9 getitem r3 r9
+  const r10 int 1
+  do r9 add r9 r10
+  const r10 int 1
+  do r10 setitem r3 r10 r9
+  const r9 int 5
+  do r9 getitem r3 r9
+  do r9 len r9
+  copy r5 r9
+  const r9 int 1
+  do r9 getitem r3 r9
+  copy r6 r9
+  const r9 int 1
+  copy r7 r9
+L126:
+  const r9 int 0
+  do r9 lt r9 r7
+  branch r9 L129 L139
+L129:
+  do r10 getitem r0 r6
+  const r11 int 0
+  do r10 getitem r10 r11
+  const r11 text "end"
+  do r10 eq r10 r11
+  branch r10 L135 L137
+L135:
+  const r10 False
+  jump L138
+L137:
+  const r10 True
+L138:
+  copy r9 r10
+L139:
+  branch r9 L140 L231
+L140:
+  do r9 getitem r0 r6
+  const r10 int 0
+  do r9 getitem r9 r10
+  const r10 text "name"
+  do r9 eq r9 r10
+  branch r9 L146 L164
+L146:
+  const r10 code e57e9eeefb45105a3fb3a7f37dd667e494f2f67c16c9cb0d8376b2b035594c74_319
+  const r11 text "line"
+  const r12 text "in"
+  const r13 text "out"
+  do r11 list.new r11 r12 r13
+  const r12 int 1
+  do r12 sub r6 r12
+  do r12 getitem r0 r12
+  const r13 int 0
+  do r12 getitem r12 r13
+  call r10 r10 r11 r12
+  const r11 int -1
+  do r10 eq r10 r11
+  branch r10 L160 L162
+L160:
+  const r10 False
+  jump L163
+L162:
+  const r10 True
+L163:
+  copy r9 r10
+L164:
+  branch r9 L165 L173
+L165:
+  const r10 int 1
+  do r10 add r6 r10
+  do r10 getitem r0 r10
+  const r11 int 1
+  do r10 getitem r10 r11
+  const r11 text "="
+  do r10 eq r10 r11
+  copy r9 r10
+L173:
+  branch r9 L174 L182
+L174:
+  const r10 int 1
+  do r10 add r6 r10
+  do r10 getitem r0 r10
+  const r11 int 0
+  do r10 getitem r10 r11
+  const r11 text "op"
+  do r10 eq r10 r11
+  copy r9 r10
+L182:
+  branch r9 L183 L204
+L183:
+  const r9 code e57e9eeefb45105a3fb3a7f37dd667e494f2f67c16c9cb0d8376b2b035594c74_319
+  const r10 int 5
+  do r10 getitem r3 r10
+  do r11 getitem r0 r6
+  const r12 int 1
+  do r11 getitem r11 r12
+  call r9 r9 r10 r11
+  const r10 int -1
+  do r9 eq r9 r10
+  branch r9 L193 L204
+L193:
+  const r9 int 5
+  do r9 getitem r3 r9
+  const r10 code 9b96d8ada774a03175938ebeeb29433150fb63c23dae5d808514c6aa9859c3af_1399
+  do r11 getitem r0 r6
+  const r12 int 1
+  do r11 getitem r11 r12
+  do r12 getitem r0 r6
+  const r13 int 2
+  do r12 getitem r12 r13
+  call r10 r10 r11 r12
+  do r9 append r9 r10
+L204:
+  do r9 getitem r0 r6
+  const r10 int 0
+  do r9 getitem r9 r10
+  const r10 text "in"
+  do r9 eq r9 r10
+  branch r9 L210 L213
+L210:
+  const r9 int 1
+  do r9 add r7 r9
+  copy r7 r9
+L213:
+  do r9 getitem r0 r6
+  const r10 int 0
+  do r9 getitem r9 r10
+  const r10 text "out"
+  do r9 eq r9 r10
+  branch r9 L219 L227
+L219:
+  const r9 int 1
+  do r9 sub r7 r9
+  copy r7 r9
+  const r9 int 1
+  do r9 eq r7 r9
+  branch r9 L225 L227
+L225:
+  const r9 int 0
+  copy r7 r9
+L227:
+  const r9 int 1
+  do r9 add r6 r9
+  copy r6 r9
+  jump L126
+L231:
+  const r9 int 5
+  do r9 getitem r3 r9
+  do r9 len r9
+  const r10 int 4
+  do r10 setitem r3 r10 r9
+  const r9 int 7
+  do r9 setitem r3 r9 r4
+  const r9 code 240db02885351065684cf4f2684c06efd055e4f15f2fbd30d6227fb046b1ee59_6056
+  call r9 r9 r3
+  const r9 code 816a2f97b0804a0330b38c68449ee712258af082a78268e1b71b7c31402d0297_347
+  const r10 int 5
+  do r10 getitem r3 r10
+  do r10 len r10
+  call r9 r9 r3 r10
+  copy r8 r9
+  const r9 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r10 text "const"
+  const r11 None
+  do r10 list.new r10 r8 r11
+  call r9 r9 r3 r10
+  const r9 code 0d3fd943da310b3bd62ad210e1989024417322fcbdf2b4802e2855ea20c9d076_221
+  const r10 text "return"
+  do r10 list.new r10 r8
+  call r9 r9 r3 r10
+  const r9 int 4
+  do r9 getitem r3 r9
+  const r10 int 2
+  do r10 getitem r3 r10
+  do r9 code.new r5 r9 r10
+  do r9 list.new r4 r9
+  do r9 append r2 r9
+  const r9 int 1
+  do r9 getitem r3 r9
+  return r9
+  const r9 None
+  return r9
+
+sprig code 1
+args 1
+registers 6
+  const r4 code 948ad17c6f06d8388aba1ca14314bc71ecc42e14b5af1242e90c9c166101a113_2123
+  call r4 r4 r0
+  copy r1 r4
+  do r4 list.new
+  copy r2 r4
+  const r4 int 0
+  copy r3 r4
+L7:
+  do r4 getitem r1 r3
+  const r5 int 0
+  do r4 getitem r4 r5
+  const r5 text "end"
+  do r4 eq r4 r5
+  branch r4 L13 L15
+L13:
+  const r4 False
+  jump L16
+L15:
+  const r4 True
+L16:
+  branch r4 L17 L21
+L17:
+  const r4 code 9d686c4afc0387c52b2ad22e62ef45103fe039fe0120e5d0cbe1d15abca740ff_6710
+  call r4 r4 r1 r3 r2
+  copy r3 r4
+  jump L7
+L21:
+  do r4 len r2
+  const r5 int 0
+  do r4 eq r4 r5
+  branch r4 L25 L28
+L25:
+  const r4 text "no function here"
+  const r5 int 0
+  do r4 fail r4 r5
+L28:
+  do r4 len r2
+  const r5 int 1
+  do r4 sub r4 r5
+  do r4 getitem r2 r4
+  const r5 int 1
+  do r4 getitem r4 r5
+  return r4
+  const r4 None
+  return r4
+
+sprig code 1
+args 2
+registers 3
+  branch r1 L1 L4
+L1:
+  const r2 code 0a5eb8dfcde2c795bbe53adcc1ea19b5fe6711198299fafad7e6e27ef956ec7f_1073
+  call r2 r2 r0
+  return r2
+L4:
+  const r2 code acac73926e62d18af4acdc3f3848e75f5cd34789e8ffe50289203c39a0535d9b_852
+  call r2 r2 r0
+  return r2
+  const r2 None
+  return r2

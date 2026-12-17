@@ -21,6 +21,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: cmp LICENSE-MIT ../LICENSE-MIT && cmp LICENSE-APACHE ../LICENSE-APACHE
+      - run: PYTHONPATH=src python tools/build.py && git diff --exit-code src/sprigrun/compiler.code
       - run: PYTHONPATH=src python -m unittest discover -s tests -v
       - run: python -m pip install build==1.2.2.post1 twine==6.1.0
       - run: python -m build && python -m twine check --strict dist/*
@@ -34,7 +35,7 @@ jobs:
           "$RUNNER_TEMP/sprigrun-smoke/bin/python" -c 'import importlib.metadata, sprigrun; assert importlib.metadata.version("sprigrun") == sprigrun.__version__'
           "$RUNNER_TEMP/sprigrun-smoke/bin/python" -m unittest discover -s "$GITHUB_WORKSPACE/python/tests" -v
   definition:
-    name: Lean definition of Sprig 0.1
+    name: Lean definition
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -45,7 +46,8 @@ jobs:
           use-mathlib-cache: false
           test: false
       - name: No proof is left open
-        run: "! grep -nE '\\b(sorry|axiom|native_decide)\\b' spec/lean/Sprig01.lean"
-      - name: Run the published cases against the definition
-        working-directory: spec/lean
-        run: lake exe check ../0.1-cases.json
+        run: "! grep -nE '\\b(sorry|axiom|native_decide)\\b' spec/lean/Seed.lean"
+      - name: Compare the Python runtime with the definition
+        run: |
+          python3 python/tests/make_cases.py ${{ github.run_number }} 10000 runs.json
+          cd spec/lean && lake exe check ../../runs.json

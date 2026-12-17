@@ -1,7 +1,6 @@
 # First PyPI release
 
-This is a useful alpha, not an empty name reservation: it evaluates Sprig 0.1
-expressions, hashes/verifies source, and loads source from the phase-0 store.
+This is a useful alpha, not an empty name reservation: it compiles and runs the seed of Sprig, hashes/verifies source, and loads source from the phase-0 store.
 No workflow uploads on a push or merge. Nothing here claims that a PyPI project
 already exists. A pending publisher does **not** reserve the name.
 

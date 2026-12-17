@@ -1,0 +1,122 @@
+"""The compiler makes itself, and where Sprig gives a value, Python gives the same one."""
+import keyword
+from pathlib import Path
+import random
+import re
+import sys
+import unittest
+import warnings
+
+from programs import Maker
+from sprigrun.runtime import Stop, run, write_bundle
+from sprigrun.sprig import compile as compile_sprig, compiler
+
+PACKAGE = Path(sys.modules["sprigrun"].__file__).parent
+SOURCE = (PACKAGE / "compiler.sprig").read_text(encoding="ascii")
+
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "tools"))
+from build import in_python  # noqa: E402
+
+PYTHONS = in_python(SOURCE)         # the same compiler run by Python, which is faster; test_python_makes_the_same
+
+
+def accepts(source):
+    try:
+        return bool(PYTHONS["compile"](source))
+    except Stop:
+        return False
+
+
+def python_accepts(source):
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            compile(source, "x", "exec")
+        return True
+    except (SyntaxError, ValueError):
+        return False
+
+
+class CompilerTests(unittest.TestCase):
+    def test_it_makes_itself(self):
+        self.assertEqual(write_bundle(compile_sprig(SOURCE)), (PACKAGE / "compiler.code").read_text(encoding="ascii"))
+
+    def test_python_makes_the_same(self):
+        self.assertEqual(PYTHONS["sprig"](SOURCE, False), compiler())
+
+    def test_programs_agree_with_python(self):
+        rng, values = random.Random(1), 0
+        for _ in range(120):
+            text, args = Maker(rng).program(), [rng.randrange(-3, 9), rng.randrange(-3, 9)]
+            try:
+                ours = run(compile_sprig(text), args, 10**6)
+            except Stop as stop:
+                if stop.kind != "error":
+                    continue
+                ours = Stop
+            names = {}
+            exec(text, names)
+            try:
+                theirs = names["f1"](*args)
+            except Exception:
+                theirs = Stop
+            self.assertEqual((type(ours), ours), (type(theirs), theirs), text)
+            values += ours is not Stop
+        self.assertGreater(values, 35)
+
+    def test_sums_agree_with_python(self):
+        rng, values = random.Random(2), 0
+
+        def expression(depth):
+            if depth == 0 or rng.random() < 0.2:
+                return rng.choice(["0", "1", "2", "7", "12", "63", "4611686018427387904"])
+            a, b, op = expression(depth - 1), expression(depth - 1), rng.choice(["+", "-", "*", "//", "%"])
+            return rng.choice([f"{a} {op} {b}", f"({a})", f"-{a}", f"- -{a}", f"({a}){op}({b})"])
+        for _ in range(300):
+            text = expression(4)
+            try:
+                ours = run(compile_sprig(text, single=True))
+            except Stop:
+                continue
+            self.assertEqual(ours, eval(text), text)
+            values += 1
+        self.assertGreater(values, 150)
+
+    def test_what_sprig_accepts_python_accepts(self):
+        rng, taken = random.Random(3), 0
+        pieces = [*keyword.kwlist, "a", "q", "x", "f0", "0", "1", "'s'", *"()[]:,.=<+-*%\n ", "==", "//", "    ", "append", "#"]
+        for _ in range(3000):
+            parts = re.findall(r"\w+|'[^']*'|==|!=|<=|>=|//|\s|.", Maker(rng).program())
+            for _ in range(rng.randrange(1, 4)):
+                i, k = rng.randrange(len(parts)), rng.random()
+                if k < 0.4:
+                    parts[i] = rng.choice(pieces)
+                elif k < 0.6:
+                    del parts[i]
+                else:
+                    parts.insert(i, rng.choice(pieces))
+            text = "".join(parts)
+            if accepts(text):
+                taken += 1
+                self.assertTrue(python_accepts(text), text)
+        self.assertGreater(taken, 100)
+
+    def test_reserved_words_are_not_names(self):
+        for word in keyword.kwlist:
+            for text in (f"def f():\n    {word} = 1\n    return 2\n", f"def f({word}):\n    return 1\n", f"def {word}():\n    return 1\n"):
+                self.assertFalse(accepts(text), text)
+
+    def test_hidden_characters_are_refused(self):
+        for char in "\x00\x0c\r\x7f\x9f\u00ad\u061c\u200e\u2028\u202e\u2066\ufeff":
+            for text in (f"def f():\n    return '{char}'\n", f"def f():\n    return 1 # {char}\n", f"# {char}\ndef f():\n    return 1\n", f"{char}def f():\n    return 1\n"):
+                self.assertFalse(accepts(text), repr(text))
+        self.assertTrue(accepts("def f(): #\ta tab\n    return 'é 苔'\n"))
+
+    def test_keywords_in_a_call_are_left_for_later(self):
+        for text in ('print("a", end="")', 'x = print("a", budget=5)', "print(budget=5)"):
+            self.assertFalse(accepts(f"def f(print):\n    {text}\n"))
+
+
+if __name__ == "__main__":
+    unittest.main()

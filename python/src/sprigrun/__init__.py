@@ -1,4 +1,4 @@
-"""Sprig 0.1: a small, bounded expression language."""
+"""The seed of Sprig."""
 
 __version__ = "0.1.0a1"
 

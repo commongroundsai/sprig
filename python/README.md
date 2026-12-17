@@ -1,12 +1,8 @@
-# sprigrun — the smallest sprig
+# sprigrun — the seed of Sprig
 
-**Sprig 0.1** starts with one expression. Arithmetic, strings, comparisons, a
-choice between two things. Enough to plant something and watch it run.
+`sprigrun` runs Sprig, a small language with Python's syntax. It contains a runtime, and Sprig's own compiler, which is written in Sprig and compiles itself. It also fetches programs by their hash. It has no dependencies.
 
-`sprigrun` is a Python-distributed command-line tool that evaluates this bounded
-language and loads exact UTF-8 source bytes from a Sprig store. Package version
-`0.1.0a1` is an alpha candidate; PyPI publication is a separate step. This package
-does not yet embed the larger native Sprig VM. It has no runtime dependencies.
+This is an alpha: the promise that what ran still runs begins with 0.1.0.
 
 ## Try it from this repository
 
@@ -17,10 +13,10 @@ needed for this package; your installed Python must itself support your OS.
 python3 -m venv .venv
 .venv/bin/python -m pip install ./python
 .venv/bin/sprigrun eval '1 + 2'
-.venv/bin/sprigrun run python/examples/fern.sprig
+.venv/bin/sprigrun run python/examples/hello.sprig you
 ```
 
-These print `3` and `'room for another fern'`. Once the first release is published,
+These print `3`, and `hello` and `you`. Once the first release is published,
 `python3 -m pip install sprigrun` will install it from PyPI instead.
 `python3 -m sprigrun` is also available in the environment where it is installed.
 
@@ -33,14 +29,14 @@ environment where you installed the package, start it in one terminal:
 python -m sprigrun.testserver
 ```
 
-It serves a small fern at `http://127.0.0.1:8789`, prints its hash address and
+It serves a small program at `http://127.0.0.1:8789`, prints its hash address and
 publication name, and lists its paths at `/`. In another terminal:
 
 ```sh
-sprigrun run-ref /grove/fern.0 --origin http://127.0.0.1:8789
+sprigrun run-ref /grove/hello.0 --origin http://127.0.0.1:8789
 ```
 
-That prints `'room for another fern'`. You can also use the printed `hash_length`
+That prints `hello from a small server`. You can also use the printed `hash_length`
 with `run-ref` or `fetch`. To serve your own source under a fixed name:
 
 ```sh
@@ -74,12 +70,12 @@ bodies, redirects and other client rejection paths.
 ## Sources, names and servers
 
 ```sh
-sprigrun hash fern.sprig
-sprigrun verify HASH_LENGTH fern.sprig
+sprigrun hash hello.sprig
+sprigrun verify HASH_LENGTH hello.sprig
 sprigrun fetch HASH_LENGTH --origin https://sprig.run -o downloaded.sprig
 sprigrun run downloaded.sprig
 sprigrun run-ref HASH_LENGTH --origin https://sprig.run
-sprigrun run-ref /grove/fern.0 --origin https://sprig.run
+sprigrun run-ref /grove/hello.0 --origin https://sprig.run
 sprigrun run-ref https://another.example/plot/alice.0/fern.7
 ```
 
@@ -101,7 +97,7 @@ server; a matching hash establishes content integrity, not publisher identity.
 file, and never runs the result. A disk error can leave an incomplete new file;
 remove it before retrying. `hash` and `verify` preserve line endings and any UTF-8
 BOM. Text is not normalized. Hashing/fetching accepts up to 256 KiB, matching the
-native core's source limit. Executable expressions have a smaller limit.
+native core's source limit.
 
 Remote access uses HTTPS, with HTTP allowed only for `localhost`, `127.0.0.1` and
 `[::1]` development origins. Credentials in URLs, compressed responses, redirects,
@@ -111,49 +107,13 @@ that trickles bytes. Network access belongs to the loader, never the expression.
 
 ## The language
 
-A source file can begin with this version marker (optional when invoking this
-explicit Sprig 0.1 evaluator):
+Functions, assignment, `if`, `while`, integers of up to 63 bits, text, lists, `+ - * // %`, comparisons, `and`, `or`, `not`, and comments, all written as in Python. The last function in a file is the program. A function may use itself and the functions above it.
 
-```text
-#!sprig.run/spec/sprig/0.1
-"room for " + "another fern" if 1 + 2 == 3 else "winter"
-```
+`run` gives the program the arguments from the command line, after a way to print if it takes one more. Decimal integers arrive as integers and everything else as text. What the program returns is shown, unless it is `None`.
 
-The marker names this draft language; it does not download an interpreter.
-A different leading `#!` marker is rejected. `#` begins a comment.
+[The spec](https://github.com/commongroundsai/sprig/blob/main/spec/seed.md) has the whole language in a few pages, with what is promised about it.
 
-| Feature | Examples |
-| --- | --- |
-| Values | `123`, `'fern'`, `True`, `False`, `None` |
-| Integer arithmetic | `+`, `-`, `*`, `//`, `%`, unary `+` and `-` |
-| String operations | `'fern' + 's'`, `'frond ' * 3` |
-| Comparisons | `==`, `!=`, `<`, `<=`, `>`, `>=`, chained comparisons |
-| Conditions | `a if condition else b`, `and`, `or`, `not` |
-
-`and`/`or` return operand values and look no further than they must, as in Python.
-Negative integer division rounds down; remainder follows Python's sign rule.
-`True == 1`, as in Python, but booleans are not arithmetic operands.
-
-Source is at most 8192 bytes, integers go from `-(2**63 - 1)` through `2**63 - 1`,
-strings hold up to 4096 bytes, and parentheses nest up to 32 deep. Intermediate
-results have the same limits. An expression that continues on another line needs
-parentheses around it. There are no variables, calls, attributes, imports,
-containers, indexing, loops, floats, exponentiation, assignment, or I/O.
-
-[spec/0.1.md](https://github.com/commongroundsai/sprig/blob/main/spec/0.1.md)
-is the whole language in two pages, with a
-[Lean definition](https://github.com/commongroundsai/sprig/blob/main/spec/lean/Sprig01.lean)
-and a [list of programs and results](https://github.com/commongroundsai/sprig/blob/main/spec/0.1-cases.json)
-beside it.
-
-**What ran still runs.** Once 0.1.0 is released, if it gives a program a result,
-every later version gives the same one. A program it refuses may work later.
-
-Sprig reads the source itself and prints results by its own rules, so neither
-depends on which Python runs it. Source never reaches `eval`, `exec`, or bytecode
-compilation. This is a small interpreter inside the Python process, not an OS
-sandbox or a claim of complete isolation from bugs in Python itself. It
-deliberately does not run arbitrary Python.
+A run has bounds on what it may do (`--fuel`) and hold (`--space`). A program has no way to reach files, the network or the clock. Invisible characters that it prints are shown as escapes. This is an interpreter inside the Python process, not an OS sandbox or a claim of complete isolation from bugs in Python itself.
 
 ## Development and release
 
@@ -182,5 +142,5 @@ at your option.
 
 ## Next
 
-Integrate a versioned native/WASM Sprig runtime behind this CLI. Keep exact
-source addressing and the distinction between loading bytes and running them.
+More of the language, as programs need it, and then isolated domains that send each
+other messages.

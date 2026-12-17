@@ -1,0 +1,66 @@
+import random
+import unittest
+
+from sprigrun.runtime import LIMIT, PRIMITIVES, Endpoint, Stop, make_code, read, read_bundle, run, write, write_bundle
+from sprigrun.sprig import compile as compile_sprig, compiler
+
+ONE = "sprig code 1\nargs 0\nregisters 1\n  const r0 int 1\n  return r0\n"
+
+
+def kind(act):
+    try:
+        act()
+        return "value"
+    except Stop as stop:
+        return stop.kind
+
+
+class RuntimeTests(unittest.TestCase):
+    def test_one_way_to_write_a_code(self):
+        self.assertEqual(run(read(ONE, None)), 1)
+        for old, new in (("int 1", "int 01"), ("int 1", "int +1"), ("int 1", "int \u0661"), ("int 1", "int -0"), ("int 1", "int 1_0"), ("  return", " return"), ("r0 int", "r0  int"),
+                         ("\n  return", "\nL1:\n  return"), ("int 1", 'text "\\u{61}"'), ("int 1", 'text "\u00e9"'), ("int 1", 'text "\\u{d800}"'), ("args 0", "args 00"),
+                         ("code 1", "code 2"), ("registers 1", "registers 0"), ("return r0", "return r1"), ("  return r0\n", ""), ("return r0\n", "return r0\n\n")):
+            with self.subTest(new=new):
+                self.assertNotEqual(kind(lambda: read(ONE.replace(old, new), None)), "value")
+
+    def test_damaged_files(self):
+        rng, parts = random.Random(4), write_bundle(compiler()).split("\n\n")
+        for _ in range(120):
+            i = rng.randrange(len(parts))
+            text, j = parts[i], rng.randrange(len(parts[i]))
+            text = text[:j] + rng.choice(["", text[j] * 2, *'0 rL:\n-"\\u{}x']) + text[j + 1:]
+            self.assertIn(kind(lambda: read_bundle("\n\n".join(parts[:i] + [text]))), ("value", "error", "not yet"))
+
+    def test_every_primitive_on_odd_operands(self):
+        odd = [None, True, 0, -1, LIMIT, "", "ab", Endpoint(lambda v: None)]
+        for name in PRIMITIVES:
+            for args in ([], *([a] for a in odd), *([a, b] for a in odd for b in odd), *(["abc", a, b] for a in odd for b in odd)):
+                n = len(args)
+                kind(lambda: run(make_code(n, n + 1, [("do", n, name, *range(n)), ("return", n)]), args))
+
+    def test_fuel_and_space_end_every_run(self):
+        self.assertEqual(kind(lambda: run(compile_sprig("def f():\n    while True:\n        1\n"), [], 10**5)), "out of fuel")
+        self.assertEqual(kind(lambda: run(compile_sprig("def f(n):\n    return f(n + 1) + 1\n"), [0], 10**6, 10**4)), "out of space")
+        self.assertEqual(kind(lambda: run(compile_sprig("def f():\n    q = []\n    while True:\n        q.append(1)\n"), [], 10**6, 10**4)), "out of space")
+        self.assertEqual(kind(lambda: run(read(ONE.replace("registers 1", "registers 99999999999999"), None))), "out of space")
+
+    def test_codes_inside_codes(self):
+        code = make_code(0, 1, [("const", 0, 1), ("return", 0)])
+        for _ in range(2000):
+            code = make_code(0, 2, [("const", 0, code), ("const", 1, code), ("return", 0)])
+        self.assertEqual(read_bundle(write_bundle(code)), code)
+
+    def test_endpoints(self):
+        sent = []
+        out = Endpoint(sent.append)
+        self.assertEqual(run(compile_sprig("def f(print):\n    print(1)\n    print('two')\n    return print(None)\n"), [out]), None)
+        self.assertEqual(sent, [1, "two", None])
+        for body in ("print(1, 2)", "print()", "print([1])", "print(print)", "return print", "return print == print", "print(f)"):
+            self.assertEqual(kind(lambda: run(compile_sprig(f"def f(print):\n    {body}\n"), [out])), "not yet", body)
+        self.assertEqual(kind(lambda: make_code(0, 1, [("const", 0, out), ("return", 0)])), "not yet")
+        self.assertEqual(len(sent), 3)
+
+
+if __name__ == "__main__":
+    unittest.main()
