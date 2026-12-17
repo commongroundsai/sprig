@@ -3,6 +3,7 @@
 What is asked of a function is always the same: if its preconditions hold, it never stops with an error. Its
 preconditions are the assertions that open it. Holding a thousand times is not a proof.
 """
+from copy import deepcopy
 from itertools import product
 import random
 import re
@@ -10,7 +11,7 @@ import re
 from .runtime import LIMIT, Code, Endpoint, Stop, run
 from .sprig import compile, show
 
-KINDS = ("int", "text", "bool", "none", "print")
+KINDS = ("int", "text", "bool", "none", "print", "list")
 
 
 def functions(source):
@@ -36,6 +37,10 @@ def constants(code, seen=None):
     return [value for found in seen.values() for value in found]
 
 
+def shown(value):
+    return "print" if type(value) is Endpoint else "[" + ", ".join(map(shown, value)) + "]" if type(value) is list else show(value)
+
+
 class Trial:
     def __init__(self, code, rng, fuel):
         self.code, self.rng, self.fuel = code, rng, fuel
@@ -43,8 +48,11 @@ class Trial:
         self.ints = [0, 1, -1, 2, 3, 10, LIMIT, -LIMIT] + [n + d for n in known if type(n) is int for d in (-1, 0, 1) if abs(n + d) <= LIMIT]
         self.texts = ["", "a", "ab", " ", "\u00e9\U0001f33f"] + [t for t in known if type(t) is str and not t.endswith(" failed")]
 
-    def value(self, kind):
+    def value(self, kind, deep=0):
         rng = self.rng
+        if kind == "list":
+            inside = rng.choice(("int", "int", "text", "list", "mixed") if deep < 2 else ("int", "text"))
+            return [self.value(rng.choice(("int", "text", "bool", "none")) if inside == "mixed" else inside, deep + 1) for _ in range(rng.randrange(6))]
         if kind == "int":
             return rng.choice(self.ints) if rng.random() < 0.4 else rng.randrange(-50, 51) if rng.random() < 0.8 else rng.randrange(-LIMIT, LIMIT)
         if kind == "text":
@@ -53,7 +61,7 @@ class Trial:
 
     def end(self, args):
         try:
-            run(self.code, args, self.fuel)
+            run(self.code, deepcopy(args), self.fuel, lists=True)
             return "held", None
         except Stop as stop:
             if stop.kind == "error" and stop.depth == 1 and type(stop.why) is tuple and stop.why[0] == "precondition failed":
@@ -70,8 +78,9 @@ class Trial:
     def simpler(self, value):
         if type(value) is int:
             return [n for n in (0, 1, -1, value // 2, value - 1 if value > 0 else value + 1) if abs(n) < abs(value)]
-        if type(value) is str:
-            return [value[:i] + value[i + 1:] for i in range(len(value))]
+        if type(value) in (str, list):
+            less = [value[:i] + value[i + 1:] for i in range(len(value))]
+            return less if type(value) is str else less + [value[:i] + [v] + value[i + 1:] for i, item in enumerate(value) for v in self.simpler(item)]
         return []
 
     def shrink(self, args):
@@ -99,7 +108,7 @@ def fuzz(source, tries=1000, seed=0, fuel=10**5, say=print):
             if end == "fails":
                 args = trial.shrink(args)
                 why = trial.end(args)[1]
-                given = ", ".join("print" if type(a) is Endpoint else show(a) for a in args)
+                given = ", ".join(map(shown, args))
                 say(f"FAILS     {name}({given}): " + (" ".join(map(str, why)) if type(why) is tuple else str(why)))
                 good = False
                 break

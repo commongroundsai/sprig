@@ -9,7 +9,7 @@ import warnings
 
 from programs import Maker
 from sprigrun.runtime import Stop, run, write_bundle
-from sprigrun.sprig import compile as compile_sprig, compiler
+from sprigrun.sprig import Refused, compile as compile_sprig, compiler
 
 PACKAGE = Path(sys.modules["sprigrun"].__file__).parent
 SOURCE = (PACKAGE / "compiler.sprig").read_text(encoding="ascii")
@@ -129,6 +129,14 @@ class CompilerTests(unittest.TestCase):
         self.assertEqual(end("if a == 3:\n        assert a < 3", 3), ("error", ("assertion failed",)))
         self.assertFalse(accepts("def f():\n    assert\n"))
         self.assertFalse(accepts("def f():\n    assert (1 < 2, 'always true in Python')\n"))
+
+    def test_a_refusal_says_what_is_missing(self):
+        for body, says in (("for i in a:", "no for here yet"), ("a += 1", "no += yet"), ("return 1.5", "with a point"), ("return f'a'", "letters before a text"), ("return 1 if a else 2", "no if here yet"),
+                           ("print(a)", "has to be given"), ("return a.upper()", "there is no upper"), ("return 0 < a < 3", "join two with and"), ("a = b = 1", "second = on a line"), ("return 'a", "no closing quote"), ("return nothing", "nothing here called nothing")):
+            with self.assertRaises(Refused) as refused:
+                compile_sprig(f"def f(a):\n    {body}\n")
+            self.assertIn(says, str(refused.exception))
+            self.assertIn("(line 2, column", str(refused.exception))
 
     def test_keywords_in_a_call_are_left_for_later(self):
         for text in ('print("a", end="")', 'x = print("a", budget=5)', "print(budget=5)"):

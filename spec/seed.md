@@ -17,7 +17,7 @@ def count(print, n):
     return i
 ```
 
-The compiler turns source into a **Code**: instructions that the runtime can run. The expression `2 * (3 + 4)` becomes this one, which gives 14:
+The compiler turns source into a **Code object**: instructions that the runtime can run. The expression `2 * (3 + 4)` becomes this one, which gives 14:
 
 ```
 sprig code 1
@@ -33,9 +33,9 @@ registers 3
 
 ## The promise
 
-It comes in two steps, because a Code says which rules it follows and a source does not. From **6 February 2027**, with version 0.1.0, Codes are promised [1] and every released compiler is kept [3]. From **20 March 2027**, source is promised too [3].
+It comes in two steps, because a Code object says which rules it follows and a source does not. From **6 February 2027**, with version 0.1.0, Code objects are promised [1] and every released compiler is kept [3]. From **20 March 2027**, source is promised too [3].
 
-[1] **A Code goes on doing what it does.** Its first line names its rules: `sprig code 1`. With the same arguments, the same fuel and the same space, it sends the same messages in the same order and ends in the same way in every later runtime. If the rules turn out to have a mistake, they stay as they are, and the repair gets a new number. Old Codes do not notice.
+[1] **A Code object goes on doing what it does.** Its first line names its rules: `sprig code 1`. With the same arguments, the same fuel and the same space, it sends the same messages in the same order and ends in the same way in every later runtime. If the rules turn out to have a mistake, they stay as they are, and the repair gets a new number. Old Code objects do not notice.
 
 [2] A run ends in one of these ways:
 
@@ -57,17 +57,17 @@ A compiler is free to make a source cost more or less than before. The aim is a 
 
 ## Values
 
-[5] The values are `None`, `True`, `False`, integers, text, lists, Codes, and endpoints [23].
+[5] The values are `None`, `True`, `False`, integers, text, lists, Code objects, and endpoints [23].
 
-[6] Integers go from −(2⁶³ − 1) to 2⁶³ − 1. Anything past that is *not yet*, also on the way to a smaller result.
+[6] Integers go from −(2^63 − 1) to 2^63 − 1. Anything past that is *not yet*, also on the way to a smaller result.
 
 [7] Text is a sequence of Unicode characters.
 
-[8] A list can change, and lives only inside a run. It cannot be an argument of the program, its result, or a constant: these are *not yet*.
+[8] A list can change. Functions pass lists to each other freely, and then share them, as in Python. Only at the edge of a run are they *not yet*: as an argument from outside, as the result of the whole run, in a message, or as a constant.
 
-## Code
+## Code objects
 
-[9] A Code has a number of arguments, a number of registers, and its instructions. The arguments arrive in registers `r0`, `r1` and so on. The other registers begin empty. Reading an empty register is an error, and so is calling a Code with the wrong number of arguments.
+[9] A Code object has a number of arguments, a number of registers, and its instructions. The arguments arrive in registers `r0`, `r1` and so on. The other registers begin empty. Reading an empty register is an error, and so is calling a Code object with the wrong number of arguments.
 
 [10] There are eight instructions:
 
@@ -75,26 +75,26 @@ A compiler is free to make a source cost more or less than before. The aim is a 
 | --- | --- |
 | `const r v` | put a value in register `r` |
 | `copy r s` | copy register `s` to `r` |
-| `self r` | put the Code that is running in `r` |
+| `self r` | put the Code object that is running in `r` |
 | `do r add a b …` | do the primitive with this name [17], and put the result in `r` |
-| `call r f a b …` | run the Code that is in `f`, and put the result in `r`; or send a message, if `f` holds an endpoint [23] |
+| `call r f a b …` | run the Code object that is in `f`, and put the result in `r`; or send a message, if `f` holds an endpoint [23] |
 | `jump L` | go on at `L` |
 | `branch r L M` | go to `L` if `r` is `True`, and to `M` if it is `False`. Anything else is *not yet* |
 | `return r` | finish, with the value in `r` |
 
-[11] **A Code is checked once, when it is made**, whether it was read from text or made by a program. Each instruction is one of the eight, each register and label exists, and the last instruction cannot run off the end.
+[11] **A Code object is checked once, when it is made**, whether it was read from text or made by a program. Each instruction is one of the eight, each register and label exists, and the last instruction cannot run off the end.
 
-## The text of a Code
+## The text of a Code object
 
-[12] **There is exactly one way to write a Code**, and any other is refused. There are two spaces before an instruction and one between words. A label such as `L7:` stands before each instruction that another one goes to, and only there. Its number is the instruction's place, counting from 0.
+[12] **There is exactly one way to write a Code object**, and any other is refused. There are two spaces before an instruction and one between words. A label such as `L7:` stands before each instruction that another one goes to, and only there. Its number is the instruction's place, counting from 0.
 
 [13] **The text holds only what matters to a run.** Names of variables and lines of the source are not in it. A binary form may come later, for size and speed, and will have to turn back into exactly this text.
 
 [14] A constant is written as `None`, `True`, `False`, `int -7`, `text "…"` or `code <address>`. In a text, printable ASCII characters stand for themselves, except `"` and `\`. Those two and all others are written as `\u{…}`, with the character's number in hexadecimal.
 
-[15] **The address of a Code is the SHA-256 of its text in hexadecimal, an underscore, and its length in bytes.** A Code refers to the others it uses by their addresses.
+[15] **The address of a Code object is the SHA-256 of its text in hexadecimal, an underscore, and its length in bytes.** A Code object refers to the others it uses by their addresses.
 
-[16] A program is stored as the texts of all its Codes, with a blank line between them: each one once, and after the ones it uses. The last is the program.
+[16] A program is stored as the texts of all its Code objects, with a blank line between them: each one once, and after the ones it uses. The last is the program.
 
 ## Primitives
 
@@ -112,12 +112,12 @@ A compiler is free to make a source cost more or less than before. The aim is a 
 | `ord`: the number of a character | | anything but one character |
 | `list.new`, from any number of values | | |
 | `append`, and `setitem` for `q[i] = x` | for `setitem`, past the end | anything but a list; a negative place |
-| `code.new`, from a number of arguments, a number of registers, and a list of instructions | not a Code, by [11] | an instruction or primitive that this version does not know |
+| `code.new`, from a number of arguments, a number of registers, and a list of instructions | not a Code object, by [11] | an instruction or primitive that this version does not know |
 | `fail`, with any number of values | always | |
 
-[18] `eq` gives `False` for values of different kinds. It is *not yet* for lists, Codes and endpoints, and for `True` or `False` against an integer. (Python says that `True` equals `1`, and Sprig has not decided.)
+[18] `eq` gives `False` for values of different kinds. It is *not yet* for lists, Code objects and endpoints, and for `True` or `False` against an integer. (Python says that `True` equals `1`, and Sprig has not decided.)
 
-[19] The wrong number of operands is an error. A Code that names an unknown primitive is refused when it is read, as *not yet*.
+[19] The wrong number of operands is an error. A Code object that names an unknown primitive is refused when it is read, as *not yet*.
 
 ## Fuel and space
 
@@ -125,7 +125,7 @@ A compiler is free to make a source cost more or less than before. The aim is a 
 
 [21] **Space** is how many values a run may hold at once: the registers of the calls it is in, and what it has put in lists and texts. It is asked for before room is made. A call gives back its registers when it returns. Lists and texts are counted until the run ends, so that the count does not depend on when memory is cleaned up.
 
-[22] What each thing costs belongs to the rules that a Code names [1]. What a source costs depends on its compiler, and is not promised. A program cannot see its fuel or its space.
+[22] What each thing costs belongs to the rules that a Code object names [1]. What a source costs depends on its compiler, and is not promised. A program cannot see its fuel or its space.
 
 ## Reaching outside
 
@@ -145,7 +145,7 @@ A compiler is free to make a source cost more or less than before. The aim is a 
 - `+ - * // %`, `-x`, and `< > <= >=` on integers, and `==` and `!=` [18], with one comparison at a time
 - `and`, `or` and `not`
 - calls, items as in `q[i]`, parts of a text as in `t[i:j]`, `q.append(x)`, `len` and `ord`
-- `fail(…)`, which stops the run with an error, and `code_new(…)`, which makes a Code
+- `fail(…)`, which stops the run with an error, and `code_new(…)`, which makes a Code object
 - comments
 
 Each block is indented by four spaces. A condition must be `True` or `False`, and so must what is on the left of `and` and `or`. A text has no backslashes yet.
@@ -170,22 +170,22 @@ def gaps_add_up(a, b, c):
 
 ## The compiler
 
-[`compiler.sprig`](../python/src/sprigrun/compiler.sprig) is written in the language above, and so it is also Python. That is how it is built the first time: Python runs it on its own source. The Code that comes out, run on the same source, gives the same Code, to the byte. No other compiler is needed.
+[`compiler.sprig`](../python/src/sprigrun/compiler.sprig) is written in the language above, and so it is also Python. That is how it is built the first time: Python runs it on its own source. The Code object that comes out, run on the same source, gives the same Code object, to the byte. No other compiler is needed.
 
 ## Why operations have names
 
-Python's and Lua's bytecodes give each operation a number from a fixed table. Theirs belongs to one version of one program, and is run as it stands. A Code is meant to be stored, sent to others, and run by versions that do not exist yet, so it uses names. A name can be added without changing the format.
+Python's and Lua's bytecodes give each operation a number from a fixed table. Theirs belongs to one version of one program, and is run as it stands. A Code object is meant to be stored, sent to others, and run by versions that do not exist yet, so it uses names. A name can be added without changing the format.
 
-This need not make it slow. A runtime can turn a Code into whatever form it runs best when it loads it.
+This need not make it slow. A runtime can turn a Code object into whatever form it runs best when it loads it.
 
 ## How it is checked
 
-- **Lean.** `lean/Seed.lean` defines what a Code does, and states the promise [1]. It proves that more fuel never changes how a finished run ended, that a Code gives at most one value and one list of messages for the same arguments, and that what has been sent is never taken back.
-- **The runtime and the definition** are compared on thousands of random Codes at each change, and on the compiler compiling itself.
+- **Lean.** `lean/Seed.lean` defines what a Code object does, and states the promise [1]. It proves that more fuel never changes how a finished run ended, that a Code object gives at most one value and one list of messages for the same arguments, and that what has been sent is never taken back.
+- **The runtime and the definition** are compared on thousands of random Code objects at each change, and on the compiler compiling itself.
 - **Sprig and Python** are compared on random programs, and on programs damaged at random.
 - **The promised programs** in `cases.json` are run at each change. None is ever changed or removed.
 
-Not proved: that the Python runtime is the Lean definition, or that the compiler agrees with Python. Those are tested. The text of a Code [12 to 16] is not defined in Lean yet, and the definition counts fuel more simply and does not count space.
+Not proved: that the Python runtime is the Lean definition, or that the compiler agrees with Python. Those are tested. The text of a Code object [12 to 16] is not defined in Lean yet, and the definition counts fuel more simply and does not count space.
 
 ## What comes next
 

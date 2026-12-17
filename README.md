@@ -30,8 +30,8 @@ Until 6 February 2027 this is an alpha, and anything may change. From then on, a
 | --- | --- |
 | [spec/seed.md](spec/seed.md) | the language and its promise, in a few pages |
 | [compiler.sprig](python/src/sprigrun/compiler.sprig) | Sprig's compiler, in Sprig. It is also Python, and means the same there |
-| [runtime.py](python/src/sprigrun/runtime.py) | reads, checks and runs a Code |
-| [spec/lean](spec/lean/Seed.lean) | what a Code does, defined in Lean |
+| [runtime.py](python/src/sprigrun/runtime.py) | reads, checks and runs a Code object |
+| [spec/lean](spec/lean/Seed.lean) | what a Code object does, defined in Lean |
 | [python/](python/) | `sprigrun`, the command-line tool, which also fetches programs by hash |
 
 The full language, with isolated domains that send each other messages, is being built elsewhere and will arrive here in pieces.
