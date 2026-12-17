@@ -62,7 +62,7 @@ def fit (i : Int) : Do Val := if i.natAbs ≤ limit then .ok (.int i) else notYe
 def Val.immutable : Val → Bool | .list _ | .endpoint _ => false | _ => true
 
 /-- What a program may be given: also a way out [23]. -/
-def Val.givable : Val → Bool | .endpoint _ => true | v => v.immutable
+def Val.givable : Val → Bool | .endpoint _ => true | .int i => i.natAbs ≤ limit | v => v.immutable
 
 /-- What may be sent [23]. -/
 def Val.sendable : Val → Bool | .code _ => false | v => v.immutable

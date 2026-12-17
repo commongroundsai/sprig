@@ -4,7 +4,7 @@ Sprig is a small language with Python's syntax. This is its first version: a run
 
 This page says what a program may be, what it does, and what later versions promise to keep. The rules are numbered so that they can be pointed at. [cases.json](cases.json) lists programs with what they do, and [lean/Seed.lean](lean/Seed.lean) defines the runtime in Lean.
 
-The promise begins with version 0.1.0. Until then anything here may change.
+**Until 6 February 2027 this is an alpha, and nothing here is promised.** What is promised from then on is under [The promise](#the-promise).
 
 ## An example
 
@@ -33,7 +33,9 @@ registers 3
 
 ## The promise
 
-[1] **What ran still runs.** If a program gives a value for some arguments, then in every later version it gives the same value for them, after sending the same messages in the same order [23], if it has enough fuel and space. This holds for Sprig source, and for a Code in its text form.
+It comes in two steps, because a Code says which rules it follows and a source does not. From **6 February 2027**, with version 0.1.0, Codes are promised [1] and every released compiler is kept [3]. From **20 March 2027**, source is promised too [3].
+
+[1] **A Code goes on doing what it does.** Its first line names its rules: `sprig code 1`. With the same arguments, the same fuel and the same space, it sends the same messages in the same order and ends in the same way in every later runtime. If the rules turn out to have a mistake, they stay as they are, and the repair gets a new number. Old Codes do not notice.
 
 [2] A run ends in one of these ways:
 
@@ -41,12 +43,17 @@ registers 3
 | --- | --- | --- |
 | **a value** | | the same value |
 | **an error** | division by zero | still an error |
-| ***not yet*** | an integer past 64 bits | may give a value |
-| **out of fuel**, or **out of space** | a loop that never ends | depends on how much it is given |
+| ***not yet*** | an integer past 64 bits | may go further |
+| **out of fuel**, or **out of space** | a loop that never ends | the same, with as much as before |
 
-[3] **A program does not name a version or a compiler.** A later compiler may be quite different, and must agree with the first one wherever that gives a value. Compiled forms that are kept for speed are not promised, since they can be made again.
+[3] **A source names no version and no compiler.** It runs with the newest compiler, and whoever runs it can choose an older one, from outside the source.
 
-[4] **What is accepted now has to be accepted for ever.** So wherever there was doubt, Sprig refuses, with *not yet*.
+- *From 6 February:* every released compiler is kept, for good. So what ran can always be run again as it was.
+- *From 20 March:* where a source gives a value with one released compiler, it gives the same value, after the same messages, with every later one that has enough fuel and space. If a compiler is found to be wrong, the next one is repaired, and the release says so.
+
+A compiler is free to make a source cost more or less than before. The aim is a definition of the language in Lean, and a compiler that is proved to follow it. From then on the definition is what is promised.
+
+[4] **What is accepted now is meant to be accepted for ever.** So wherever there was doubt, Sprig refuses, with *not yet*.
 
 ## Values
 
@@ -118,7 +125,7 @@ registers 3
 
 [21] **Space** is how many values a run may hold at once: the registers of the calls it is in, and what it has put in lists and texts. It is asked for before room is made. A call gives back its registers when it returns. Lists and texts are counted until the run ends, so that the count does not depend on when memory is cleaned up.
 
-[22] How much each thing costs is **not** promised. A program cannot see its fuel or its space.
+[22] What each thing costs belongs to the rules that a Code names [1]. What a source costs depends on its compiler, and is not promised. A program cannot see its fuel or its space.
 
 ## Reaching outside
 
@@ -147,7 +154,7 @@ Each block is indented by four spaces. A condition must be `True` or `False`, an
 
 [28] **Hidden characters are refused in source**: control characters, and characters that are invisible or change the order of the text around them. (A tab may stand in a comment.) What one sees is what runs.
 
-[29] **Where a program gives a value, Python gives the same one**, and what Sprig accepts, Python accepts. The Python meant is 3.12. This is an aim, and it is tested. `fail` and `code_new` are not in Python, and have to be supplied there.
+[29] **Where a program gives a value, Python gives the same one**, and what Sprig accepts, Python accepts. The Python meant is CPython 3.15.2. This is an aim, and it is tested. `fail` and `code_new` are not in Python, and have to be supplied there.
 
 ## The compiler
 
