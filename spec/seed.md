@@ -154,7 +154,7 @@ Each block is indented by four spaces. A condition must be `True` or `False`, an
 
 [28] **Hidden characters are refused in source**: control characters, and characters that are invisible or change the order of the text around them. (A tab may stand in a comment.) What one sees is what runs.
 
-[29] **Where a program gives a value, Python gives the same one**, and what Sprig accepts, Python accepts. The Python meant is 3.12. This is an aim, and it is tested. `fail` and `code_new` are not in Python, and have to be supplied there.
+[29] **Where a program gives a value, Python gives the same one**, and what Sprig accepts, Python accepts. The Python meant is CPython 3.15.2. This is an aim, and it is tested. `fail` and `code_new` are not in Python, and have to be supplied there.
 
 ## The compiler
 
