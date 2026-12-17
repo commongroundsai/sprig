@@ -2,7 +2,7 @@
 
 `sprigrun` runs Sprig, a small language with Python's syntax. It contains a runtime, and Sprig's own compiler, which is written in Sprig and compiles itself. It also fetches programs by their hash. It has no dependencies.
 
-This is an alpha: the promise that what ran still runs begins with 0.1.0.
+This is an alpha until 6 February 2027. Until then, anything may change.
 
 ## Try it from this repository
 

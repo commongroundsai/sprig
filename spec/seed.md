@@ -4,7 +4,7 @@ Sprig is a small language with Python's syntax. This is its first version: a run
 
 This page says what a program may be, what it does, and what later versions promise to keep. The rules are numbered so that they can be pointed at. [cases.json](cases.json) lists programs with what they do, and [lean/Seed.lean](lean/Seed.lean) defines the runtime in Lean.
 
-The promise begins with version 0.1.0. Until then anything here may change.
+**Until 6 February 2027 this is an alpha, and nothing here is promised.** What is promised from then on is under [The promise](#the-promise).
 
 ## An example
 
@@ -33,7 +33,9 @@ registers 3
 
 ## The promise
 
-[1] **What ran still runs.** If a program gives a value for some arguments, then in every later version it gives the same value for them, after sending the same messages in the same order [23], if it has enough fuel and space. This holds for Sprig source, and for a Code in its text form.
+It begins with version 0.1.0, on 6 February 2027, and differs for Codes and for source, because a Code says which rules it follows and a source does not.
+
+[1] **A Code goes on doing what it does.** Its first line names its rules: `sprig code 1`. With the same arguments, the same fuel and the same space, it sends the same messages in the same order and ends in the same way in every later runtime. If the rules turn out to have a mistake, they stay as they are, and the repair gets a new number. Old Codes do not notice.
 
 [2] A run ends in one of these ways:
 
@@ -41,12 +43,14 @@ registers 3
 | --- | --- | --- |
 | **a value** | | the same value |
 | **an error** | division by zero | still an error |
-| ***not yet*** | an integer past 64 bits | may give a value |
-| **out of fuel**, or **out of space** | a loop that never ends | depends on how much it is given |
+| ***not yet*** | an integer past 64 bits | may go further |
+| **out of fuel**, or **out of space** | a loop that never ends | the same, with as much as before |
 
-[3] **A program does not name a version or a compiler.** A later compiler may be quite different, and must agree with the first one wherever that gives a value. Compiled forms that are kept for speed are not promised, since they can be made again.
+[3] **A source names no version and no compiler. Every released compiler is kept, for good.** A source runs with the newest one, and whoever runs it can choose an older one, from outside the source. So what ran can always be run again as it was. Later compilers are meant to agree with the earlier ones wherever those give a value, while they may use less fuel and space, or more. Where one is found to be wrong, the next is repaired, and the release says so.
 
-[4] **What is accepted now has to be accepted for ever.** So wherever there was doubt, Sprig refuses, with *not yet*.
+The aim is a stronger promise for source: a definition of the language in Lean, and a compiler that is proved to follow it. From then on the definition is what is promised.
+
+[4] **What is accepted now is meant to be accepted for ever.** So wherever there was doubt, Sprig refuses, with *not yet*.
 
 ## Values
 
@@ -118,7 +122,7 @@ registers 3
 
 [21] **Space** is how many values a run may hold at once: the registers of the calls it is in, and what it has put in lists and texts. It is asked for before room is made. A call gives back its registers when it returns. Lists and texts are counted until the run ends, so that the count does not depend on when memory is cleaned up.
 
-[22] How much each thing costs is **not** promised. A program cannot see its fuel or its space.
+[22] What each thing costs belongs to the rules that a Code names [1]. What a source costs depends on its compiler, and is not promised. A program cannot see its fuel or its space.
 
 ## Reaching outside
 

@@ -21,7 +21,7 @@ A program can reach outside only through what it is given. `hello` is given a wa
 
 ## What ran still runs
 
-Once 0.1.0 is released, if it gives a program a value, every later version gives it the same one, after sending the same messages. A program it refuses may work later. That is how the language can grow without breaking anyone.
+Until 6 February 2027 this is an alpha, and anything may change. From then on, a compiled program goes on doing exactly what it does, every released compiler is kept, and a program that Sprig refuses today may work later. [The promise](spec/seed.md#the-promise) says it in full.
 
 ## What is here
 
