@@ -13,7 +13,7 @@ needed for this package; your installed Python must itself support your OS.
 python3 -m venv .venv
 .venv/bin/python -m pip install ./python
 .venv/bin/sprigrun eval '1 + 2'
-.venv/bin/sprigrun run python/examples/hello.sprig you
+.venv/bin/sprigrun python/examples/hello.sprig you
 ```
 
 These print `3`, and `hello` and `you`. Once the first release is published,
@@ -73,7 +73,7 @@ bodies, redirects and other client rejection paths.
 sprigrun hash hello.sprig
 sprigrun verify HASH_LENGTH hello.sprig
 sprigrun fetch HASH_LENGTH --origin https://sprig.run -o downloaded.sprig
-sprigrun run downloaded.sprig
+sprigrun downloaded.sprig
 sprigrun run-ref HASH_LENGTH --origin https://sprig.run
 sprigrun run-ref /grove/hello.0 --origin https://sprig.run
 sprigrun run-ref https://another.example/plot/alice.0/fern.7
@@ -109,7 +109,9 @@ that trickles bytes. Network access belongs to the loader, never the expression.
 
 Functions, assignment, `if`, `while`, `assert`, integers of up to 63 bits, text, lists, `+ - * // %`, comparisons, `and`, `or`, `not`, and comments, all written as in Python. The last function in a file is the program. A function may use itself and the functions above it.
 
-`run` gives the program the arguments from the command line, after a way to print if it takes one more. Decimal integers arrive as integers and everything else as text. What the program returns is shown, unless it is `None`.
+`sprigrun FILE` gives the program the arguments from the command line, after a way to print if it takes one more. Decimal integers arrive as integers and everything else as text. What the program returns is shown, unless it is `None`.
+
+`sprigrun --fuzz FILE` tries every function on many inputs, looking for one that makes it fail. The assertions that open a function are its preconditions, and inputs that do not meet them are passed over. Try it on `python/examples/claims.sprig`, where one claim is false. Holding a thousand times is not a proof.
 
 [The spec](https://github.com/commongroundsai/sprig/blob/main/spec/seed.md) has the whole language in a few pages, with what is promised about it.
 

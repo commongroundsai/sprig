@@ -120,11 +120,13 @@ class CompilerTests(unittest.TestCase):
             except Stop as stop:
                 return stop.kind, stop.why
         self.assertEqual(end("assert a < 3", 2), 2)
-        self.assertEqual(end("assert a < 3", 3), ("error", ("assertion failed",)))
-        self.assertEqual(end("assert a < 3, 'too big'", 3), ("error", ("assertion failed", "too big")))
+        self.assertEqual(end("assert a < 3", 3), ("error", ("precondition failed",)))
+        self.assertEqual(end("assert a < 3, 'too big'", 3), ("error", ("precondition failed", "too big")))
         self.assertEqual(end("assert a < 3, 1 // 0", 2), 2)
         self.assertEqual(end("assert a < 3, 1 // 0", 3)[0], "error")
         self.assertEqual(end("assert a", 1)[0], "not yet")
+        self.assertEqual(end("pass\n    assert a < 3", 3), ("error", ("assertion failed",)))
+        self.assertEqual(end("if a == 3:\n        assert a < 3", 3), ("error", ("assertion failed",)))
         self.assertFalse(accepts("def f():\n    assert\n"))
         self.assertFalse(accepts("def f():\n    assert (1 < 2, 'always true in Python')\n"))
 

@@ -113,7 +113,8 @@ def scan(source):
     return tokens
 
 # Tokens to Code. The state of one function being compiled:
-# [tokens, where we are, rows, registers in use, registers needed, names of locals, functions so far, its own name]
+# [tokens, where we are, rows, registers in use, registers needed, names of locals, functions so far, its own name,
+# and whether we are still among the assertions that open it, its preconditions]
 # Locals have the first registers, and working values the ones after.
 
 def sees(state, kind, value):
@@ -365,6 +366,8 @@ def block(state):
     skip(state, "in", "in")
     while not sees(state, "out", "out"):
         state[3] = len(state[5])
+        if not sees(state, "name", "assert"):
+            state[8] = False
         if sees(state, "name", "return"):
             state[1] = state[1] + 1
             if sees(state, "line", "line"):
@@ -408,7 +411,10 @@ def block(state):
             state[2][test][3] = len(state[2])
             state[3] = len(state[5])
             value = fresh(state, state[3])
-            add(state, ["const", value, "assertion failed"])
+            if state[8]:
+                add(state, ["const", value, "precondition failed"])
+            else:
+                add(state, ["const", value, "assertion failed"])
             row = ["do", value, "fail", value]
             if sees(state, "op", ","):        # what to say is worked out only if it is needed
                 state[1] = state[1] + 1
@@ -416,12 +422,15 @@ def block(state):
             add(state, row)
             state[2][test][2] = len(state[2])
             skip(state, "line", "line")
+        elif sees(state, "name", "pass"):
+            state[1] = state[1] + 1
+            skip(state, "line", "line")
         else:
             simple(state)
     state[1] = state[1] + 1
 
 def function(tokens, start, functions):   # def name(a, b): and its block. Adds it to functions, gives where it ends
-    state = [tokens, start, [], 0, 0, [], functions, ""]
+    state = [tokens, start, [], 0, 0, [], functions, "", True]
     skip(state, "name", "def")
     name = new_name(tokens[state[1]][1], tokens[state[1]][2])
     skip(state, "name", name)
@@ -471,7 +480,7 @@ def compile_expression(source):
     tokens = []
     scan_line(source, 0, tokens)
     tokens.append(["end", "end", len(source)])
-    state = [tokens, 0, [], 0, 0, [], [], ""]
+    state = [tokens, 0, [], 0, 0, [], [], "", False]
     value = expression(state, 1)
     skip(state, "line", "line")
     add(state, ["return", value])

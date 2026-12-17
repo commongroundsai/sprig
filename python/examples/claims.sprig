@@ -1,0 +1,21 @@
+# What a function needs, it asserts first. What it claims, it asserts after that.
+# sprigrun --fuzz python/examples/claims.sprig
+
+def gap(a, b):
+    if a < b:
+        return b - a
+    return a - b
+
+def gap_is_never_negative(a, b):
+    pass
+    assert 0 <= gap(a, b)
+
+def gaps_add_up(a, b, c):
+    assert a < b
+    assert b < c
+    pass
+    assert gap(a, b) + gap(b, c) == gap(a, c)
+
+def half_is_smaller(n):                   # this one is false
+    half = n // 2
+    assert half < n

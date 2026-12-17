@@ -15,7 +15,8 @@ HEADER = "sprig code 1"
 
 
 class Stop(Exception):
-    """The run is over without a value. kind: "error", "not yet", "out of fuel" or "out of space"."""
+    """The run is over without a value. kind: "error", "not yet", "out of fuel" or "out of space". `depth`: how many calls it was inside."""
+    depth = 0
     def __init__(self, kind, why): super().__init__(kind, why); self.kind, self.why = kind, why
 
 def error(why): raise Stop("error", why)          # it will always be this error
@@ -198,42 +199,47 @@ def run(code, args=(), fuel=10**7, space=10**6):
         take(c.registers + FRAME)                          # before making room for them
         frames.append([c, 0, list(xs) + [EMPTY] * (c.registers - c.args), to])
     if not all(type(x) is Endpoint or constant(x) for x in args): not_yet("an argument that can change")
-    frames = []; enter(code, list(args), None)
-    while True:
-        if fuel <= 0: raise Stop("out of fuel", None)
-        fuel -= 1
-        frame = frames[-1]; c, at, regs, _ = frame; row = c.rows[at]; op = row[0]; frame[1] = at + 1
-        def reg(i):
-            if regs[i] is EMPTY: error("an empty register")
-            return regs[i]
-        if op == "const": regs[row[1]] = row[2]
-        elif op == "copy": regs[row[1]] = reg(row[2])
-        elif op == "jump": frame[1] = row[1]
-        elif op == "branch":
-            test = reg(row[1])
-            if type(test) is not bool: not_yet("a condition that is not True or False")
-            frame[1] = row[2] if test else row[3]
-        elif op == "do":
-            xs = [reg(i) for i in row[3:]]
-            if row[2] == "code.new" and len(xs) == 3 and type(xs[2]) is list:
-                cost = sum(FRAME + size(r) + sum(map(size, r if type(r) is list else ())) for r in xs[2]); fuel -= cost; take(cost)
-            elif row[2] == "list.new": take(FRAME + len(xs))
-            elif row[2] == "append": take(1)
-            elif row[2] == "slice" and len(xs) == 3 and type(xs[1]) is type(xs[2]) is int:
-                part = min(size(xs[0]), max(0, xs[2] - xs[1])); fuel -= part; take(part)
-            elif row[2] == "eq": fuel -= min(map(size, xs), default=0)
-            try: regs[row[1]] = PRIMITIVES[row[2]](*xs)
-            except TypeError: error("wrong number of arguments")
-        elif op == "self": regs[row[1]] = c
-        elif op == "call":
-            f, xs = reg(row[2]), [reg(i) for i in row[3:]]
-            if type(f) is Endpoint:
-                if len(xs) != 1 or not constant(xs[0]) or type(xs[0]) is Code: not_yet("a message that is not one plain value")
-                fuel -= size(xs[0]); f.send(xs[0]); regs[row[1]] = None
-                continue
-            if type(f) is not Code: not_yet("calling this")
-            enter(f, xs, row[1])
-        else:
-            value = reg(row[1]); to = frames.pop()[3]; space += c.registers + FRAME
-            if not frames: return value if constant(value) else not_yet("a result that can change")
-            frames[-1][2][to] = value
+    frames = []
+    try:
+        enter(code, list(args), None)
+        while True:
+            if fuel <= 0: raise Stop("out of fuel", None)
+            fuel -= 1
+            frame = frames[-1]; c, at, regs, _ = frame; row = c.rows[at]; op = row[0]; frame[1] = at + 1
+            def reg(i):
+                if regs[i] is EMPTY: error("an empty register")
+                return regs[i]
+            if op == "const": regs[row[1]] = row[2]
+            elif op == "copy": regs[row[1]] = reg(row[2])
+            elif op == "jump": frame[1] = row[1]
+            elif op == "branch":
+                test = reg(row[1])
+                if type(test) is not bool: not_yet("a condition that is not True or False")
+                frame[1] = row[2] if test else row[3]
+            elif op == "do":
+                xs = [reg(i) for i in row[3:]]
+                if row[2] == "code.new" and len(xs) == 3 and type(xs[2]) is list:
+                    cost = sum(FRAME + size(r) + sum(map(size, r if type(r) is list else ())) for r in xs[2]); fuel -= cost; take(cost)
+                elif row[2] == "list.new": take(FRAME + len(xs))
+                elif row[2] == "append": take(1)
+                elif row[2] == "slice" and len(xs) == 3 and type(xs[1]) is type(xs[2]) is int:
+                    part = min(size(xs[0]), max(0, xs[2] - xs[1])); fuel -= part; take(part)
+                elif row[2] == "eq": fuel -= min(map(size, xs), default=0)
+                try: regs[row[1]] = PRIMITIVES[row[2]](*xs)
+                except TypeError: error("wrong number of arguments")
+            elif op == "self": regs[row[1]] = c
+            elif op == "call":
+                f, xs = reg(row[2]), [reg(i) for i in row[3:]]
+                if type(f) is Endpoint:
+                    if len(xs) != 1 or not constant(xs[0]) or type(xs[0]) is Code: not_yet("a message that is not one plain value")
+                    fuel -= size(xs[0]); f.send(xs[0]); regs[row[1]] = None
+                    continue
+                if type(f) is not Code: not_yet("calling this")
+                enter(f, xs, row[1])
+            else:
+                value = reg(row[1]); to = frames.pop()[3]; space += c.registers + FRAME
+                if not frames: return value if constant(value) else not_yet("a result that can change")
+                frames[-1][2][to] = value
+    except Stop as stop:
+        stop.depth = len(frames)
+        raise

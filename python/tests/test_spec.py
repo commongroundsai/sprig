@@ -24,7 +24,7 @@ class SpecTests(unittest.TestCase):
     def test_the_rules_are_all_there(self):
         text = (SPEC / "seed.md").read_text(encoding="utf-8")
         found = re.findall(r"^\[(\d+)\]", text, re.M)
-        self.assertEqual(found, [*map(str, range(1, 30))])
+        self.assertEqual(found, [*map(str, range(1, 31))])
         example = "sprig code 1\n" + text.split("```\nsprig code 1\n")[1].split("```")[0]
         self.assertEqual(write(compile("2 * (3 + 4)", single=True)), example)
         self.assertEqual(run(read(example, None)), 14)

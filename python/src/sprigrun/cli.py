@@ -2,9 +2,13 @@ import argparse
 import sys
 
 from . import SprigError, __version__
+from .fuzz import fuzz
 from .runtime import Stop, run, write_bundle
 from .source import DEFAULT_ORIGIN, address, fetch, read_local, source_text, verify
 from .sprig import Refused, load, show, stdio
+
+
+COMMANDS = ("eval", "run", "compile", "fetch", "run-ref", "hash", "verify")
 
 
 def runs(command):
@@ -29,13 +33,16 @@ def program(text, args):
 
 
 def parser():
-    root = argparse.ArgumentParser(description="The seed of Sprig: a small language, its compiler written in itself, and verified sources.")
+    root = argparse.ArgumentParser(usage="sprigrun FILE [arguments]\n       sprigrun --fuzz FILE\n       sprigrun COMMAND ...", description="The seed of Sprig: a small language, its compiler written in itself, and verified sources. With a file, runs it.")
     root.add_argument("--version", action="version", version="sprigrun " + __version__)
     commands = root.add_subparsers(dest="command", required=True)
     expr = commands.add_parser("eval", help="work out one expression")
     expr.add_argument("expression")
     local = commands.add_parser("run", help="run a program: Sprig source, or a Code")
     local.add_argument("file")
+    local.add_argument("--fuzz", action="store_true", help="try every function in the file on many inputs, looking for one that makes it fail")
+    local.add_argument("--tries", type=int, default=1000, help="with --fuzz, how often each function has to hold (default: %(default)s)")
+    local.add_argument("--seed", type=int, default=0, help="with --fuzz, for other inputs")
     code = commands.add_parser("compile", help="write the Code of a Sprig source to standard output")
     code.add_argument("file")
     for name, help_text in (("fetch", "fetch and verify remote source"), ("run-ref", "fetch, verify, and run a remote source")):
@@ -56,10 +63,15 @@ def parser():
 
 
 def main(argv=None):
-    args = parser().parse_args(argv)
+    words = list(sys.argv[1:] if argv is None else argv)
+    if words and words[0] not in COMMANDS and words[0] not in ("-h", "--help", "--version"):
+        words.insert(0, "run")
+    args = parser().parse_args(words)
     try:
         if args.command == "eval":
             print(show(run(load(args.expression, single=True))))
+        elif args.command == "run" and args.fuzz:
+            return 0 if fuzz(source_text(read_local(args.file)), args.tries, args.seed) else 1
         elif args.command == "run":
             program(source_text(read_local(args.file)), args)
         elif args.command == "compile":
