@@ -35,7 +35,7 @@ registers 3
 
 It comes in two steps, because a Code object says which rules it follows and a source does not. From **6 February 2027**, with version 0.1.0, Code objects are promised [1] and every released compiler is kept [3]. From **20 March 2027**, source is promised too [3].
 
-[1] **A Code object goes on doing what it does.** Its first line names its rules: `sprig code 1`. With the same arguments, the same fuel and the same space, it sends the same messages in the same order and ends in the same way in every later runtime. If the rules turn out to have a mistake, they stay as they are, and the repair gets a new number. Old Code objects do not notice.
+[1] **A Code object goes on doing what it does.** Its first line names its rules: `sprig code 1`. With the same arguments, the same fuel, the same space and the same config [22], it sends the same messages in the same order and ends in the same way in every later runtime. If the rules turn out to have a mistake, they stay as they are, and the repair gets a new number. Old Code objects do not notice.
 
 [2] A run ends in one of these ways:
 
@@ -123,11 +123,33 @@ A compiler is free to make a source cost more or less than before. The aim is a 
 
 ## Fuel and space
 
-[20] **Fuel** is how much a run may do. Each instruction costs some, and a primitive that does more costs more. So every run ends.
+[20] **Fuel** is how much a run may do, and **space** is how much it may hold at once. **Every instruction is paid for before it is done.** If there is not enough left, the run ends there, out of fuel or out of space, and the instruction has not happened. So every run ends.
 
-[21] **Space** is how many values a run may hold at once: the registers of the calls it is in, and what it has put in lists and texts. It is asked for before room is made. A call gives back its registers when it returns. Lists and texts are counted until the run ends, so that the count does not depend on when memory is cleaned up.
+[21] **You pay for what you touch.** The words in `this type` are the prices of [22].
 
-[22] What each thing costs belongs to the rules that a Code object names [1]. What a source costs depends on its compiler, and is not promised. A program cannot see its fuel or its space.
+| | Fuel | Space |
+| --- | --- | --- |
+| `const` `copy` `self` `jump` `branch` `return` | `instruction` | |
+| `do` | `register`, for each register it names, its own included | |
+| `call` | the same, and `register` for each register of what it calls | `frame`, and `item` for each register of what it calls. Given back when it returns |
+| a text that is joined, cut, compared or sent | 1 more for every full `text` characters | `item` for each character of a new text |
+| `list.new` | | `frame`, and `item` for each item |
+| `append`, `chr` | | `item` |
+| `code.new` | `frame` for each row, and `item` for each value and each character in it | the same |
+
+The program itself is a call, and pays as one. Lists and texts are not given back before the run ends, so that the count does not depend on when memory is cleaned up.
+
+[22] **The prices are a config, which a run is given when it starts and keeps.** There is one today:
+
+```
+frame 4
+instruction 1
+item 1
+register 1
+text 64
+```
+
+**Nothing is in a config that a program with enough fuel and space could notice.** It can change whether a run ends, and never what it gives. What a source costs depends on its compiler too, and is not promised. A program cannot see its fuel, its space or its config.
 
 ## Reaching outside
 
@@ -184,11 +206,12 @@ This need not make it slow. A runtime can turn a Code object into whatever form 
 ## How it is checked
 
 - **Lean.** `lean/Seed.lean` defines what a Code object does, and states the promise [1]. It proves that more fuel never changes how a finished run ended, that a Code object gives at most one value and one list of messages for the same arguments, and that what has been sent is never taken back.
-- **The runtime and the definition** are compared on thousands of random Code objects at each change, and on the compiler compiling itself.
+- **The runtime is written in Sprig**, in [three files](../python/src/sprigrun/): `values.sprig`, `bytecode.sprig` and `execution.sprig`. Python runs them as they stand. At each change it is compared with the Lean definition on thousands of random Code objects, and on the compiler compiling itself.
+- **The runtime runs itself.** Compiled to a Code object and run by itself, it has to give a program the same value for the same fuel. Python forgives things that Sprig does not, and this is how we know that the three files do not lean on that.
 - **Sprig and Python** are compared on random programs, and on programs damaged at random.
 - **The promised programs** in `cases.json` are run at each change. None is ever changed or removed.
 
-Not proved: that the Python runtime is the Lean definition, or that the compiler agrees with Python. Those are tested. The text of a Code object [12 to 16] is not defined in Lean yet, and the definition counts fuel more simply and does not count space.
+Not proved: that the runtime written in Sprig is the Lean definition, or that the compiler agrees with Python. Those are tested. The text of a Code object [12 to 16] is not defined in Lean yet, and the definition counts fuel more simply and does not count space.
 
 ## What comes next
 

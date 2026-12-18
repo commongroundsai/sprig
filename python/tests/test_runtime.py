@@ -29,7 +29,7 @@ class RuntimeTests(unittest.TestCase):
         for line in ("0 fly r0", "0 fly north by north-west", "0 const r0 float 0x1.8p+0", "0 const r0 bytes 00ff", "0 do r0 no.such r0", "0 const r0 int 99999999999999999999"):
             self.assertEqual(kind(lambda: read(ONE.replace("0 const r0 int 1", line), None)), "not yet", line)
         for line in ("0 const r0", "0 const r0 int x", "0 copy r0 north", "0 const r0 code nowhere"):
-            self.assertEqual(kind(lambda: read(ONE.replace("0 const r0 int 1", line), {}.__getitem__)), "error", line)
+            self.assertEqual(kind(lambda: read(ONE.replace("0 const r0 int 1", line), None)), "error", line)
 
     def test_damaged_files(self):
         rng, parts = random.Random(4), write_bundle(compiler()).split("\n\n")
@@ -50,7 +50,33 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(kind(lambda: run(compile_sprig("def f():\n    while True:\n        1\n"), [], 10**5)), "out of fuel")
         self.assertEqual(kind(lambda: run(compile_sprig("def f(n):\n    return f(n + 1) + 1\n"), [0], 10**6, 10**4)), "out of space")
         self.assertEqual(kind(lambda: run(compile_sprig("def f():\n    q = []\n    while True:\n        q.append(1)\n"), [], 10**6, 10**4)), "out of space")
-        self.assertEqual(kind(lambda: run(read(ONE.replace("registers 1", "registers 99999999999999"), None))), "out of space")
+        vast = read(ONE.replace("registers 1", "registers 99999999999999"), None)     # its registers are paid for before they are made
+        self.assertEqual(kind(lambda: run(vast)), "out of fuel")
+        self.assertEqual(kind(lambda: run(vast, [], 10**15)), "out of space")
+        many = compile_sprig("def f(a):\n    return [a, a, a, a, a, a, a, a]\n")
+        self.assertEqual(kind(lambda: run(many, [1], 10**6, 14)), "out of space")
+        self.assertEqual(kind(lambda: run(compile_sprig("def f(t):\n    return t + t\n"), ["x" * 640], 10)), "out of fuel")
+
+    def test_the_definition_runs_itself(self):
+        """Python forgives what Sprig does not. So the three files are also compiled and run as a Code object, and must agree."""
+        from sprigrun.runtime import DEFINITION
+        entry = "\ndef inside(text, n, tell):\n    m = ['', 0, 1000000, 1000000, [], [], [4, 1, 1, 1, 64], [], 0]\n    code = read(m, text, [])\n    done = run(code, [['int', n], ['int', 0]], [4, 1, 1, 1, 64], 100000, 1000, [])\n    tell(done[0])\n    tell(done[1][1])\n    tell(100000 - done[2])\n    return 0\n"
+        program = compile_sprig("def sum_to(n, total):\n    while 0 < n:\n        total = total + n\n        n = n - 1\n    return total\n")
+        told = []
+        run(compile_sprig(DEFINITION + entry), [write(program), 20, Endpoint(told.append)], 10**9, 10**8)
+        self.assertEqual(told[:2], ["value", run(program, [20, 0])])
+        try:
+            run(program, [20, 0], told[2] - 1)
+        except Stop as stop:
+            self.assertEqual((stop.kind, stop.spent), ("out of fuel", told[2] - 1))
+        self.assertEqual(run(program, [20, 0], told[2]), 210)
+
+    def test_sha256_in_sprig(self):
+        import hashlib
+        from importlib.resources import files
+        code = compile_sprig(files("sprigrun").joinpath("sha256.sprig").read_text())
+        for text in ("", "abc", "\u00e9\U0001f33f" * 20, "x" * 55, "x" * 56, "x" * 64):
+            self.assertEqual(run(code, [text], 10**9, 10**8), f"{hashlib.sha256(text.encode()).hexdigest()}_{len(text.encode())}")
 
     def test_codes_inside_codes(self):
         code = make_code(0, 1, [("const", 0, 1), ("return", 0)])
