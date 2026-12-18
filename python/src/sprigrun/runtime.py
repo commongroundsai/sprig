@@ -78,9 +78,12 @@ def quote(text):
     return '"' + "".join(c if " " <= c <= "~" and c not in '"\\' else "\\u{%x}" % ord(c) for c in text) + '"'
 
 def unquote(word):
+    if len(word) < 2 or word[0] != '"' or word[-1] != '"': raise ValueError(word)
     out, i, body = [], 0, word[1:-1]
     while i < len(body):
-        if body.startswith("\\u{", i): end = body.index("}", i); out.append(chr(int(body[i + 3:end], 16))); i = end + 1
+        if body[i] == "\\":                        # a backslash begins \u{…} and nothing else
+            if not body.startswith("\\u{", i): raise ValueError(word)
+            end = body.index("}", i); out.append(chr(int(body[i + 3:end], 16))); i = end + 1
         else: out.append(body[i]); i += 1
     "".join(out).encode()                         # half of a surrogate pair is not a character
     return "".join(out)
@@ -108,14 +111,20 @@ def read(text, find):
         for line in lines:
             body = line.partition(" ")[2]               # its number says nothing new; writing it again checks it
             op, *rest = body.split(" ", 2) if body.startswith("const ") else body.split(" ")
+            if op not in SHAPE: not_yet(f"instruction {op!r}")          # a later version may have it, with operands we cannot read
             if op == "const":
                 kind, _, word = rest[1].partition(" ")
+                if kind not in ("None", "True", "False", "int", "text", "code"): not_yet(f"a constant of the kind {kind!r}")
                 v = {"None": lambda: None, "True": lambda: True, "False": lambda: False, "int": lambda: int(word), "text": lambda: unquote(word),
                      "code": lambda: find(word)}[kind]()
                 rows.append((op, int(rest[0][1:]), v))
-            elif op == "do": rows.append((op, int(rest[0][1:]), rest[1], *(int(x[1:]) for x in rest[2:])))
+            elif op == "do":
+                if len(rest) > 1 and rest[1] not in PRIMITIVES: not_yet(f"primitive {rest[1]}")
+                rows.append((op, *(int(x[1:]) for x in rest[:1]), *rest[1:2], *(int(x[1:]) for x in rest[2:])))     # too few is for make_code to say
             else: rows.append((op, *(int(x[1:]) if x.startswith("r") else int(x) for x in rest)))
-        code = make_code(int(args.removeprefix("args ")), int(registers.removeprefix("registers ")), rows)
+        args, registers = int(args.removeprefix("args ")), int(registers.removeprefix("registers "))
+        if abs(args) > LIMIT or abs(registers) > LIMIT: not_yet("more registers than a number can count")
+        code = make_code(args, registers, rows)
     except (ValueError, KeyError, IndexError, OverflowError): error("not a Code: it cannot be read")
     if write(code) != text: error("not a Code: it is not written in the one way")
     return code
