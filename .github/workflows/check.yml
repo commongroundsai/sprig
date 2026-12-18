@@ -47,6 +47,8 @@ jobs:
         working-directory: rust
       - name: Against the definition, on ends, values, messages, fuel and space
         run: python rust/tests/compare.py 1 20000
+      - name: Floats are shown as Python shows them
+        run: python rust/tests/shown.py
       - name: The sprig command against sprigrun
         run: python rust/tests/command.py
       - name: As WebAssembly, run by Node, against sprigrun

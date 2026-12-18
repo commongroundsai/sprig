@@ -89,6 +89,9 @@ pub fn make(m: &mut Machine, args: &Value, registers: &Value, rows: &[Vec<Value>
                     if let Value::Endpoint(_) = x {
                         return later(m, "an endpoint as a constant");
                     }
+                    if let Value::Float(_) = x {
+                        return later(m, "a float as a constant");
+                    }
                     if !constant(x) {
                         return refuse(m, "a constant that can change");
                     }
@@ -167,6 +170,7 @@ pub fn written(v: &Value) -> String {
         Value::Bool(true) => "True".to_string(),
         Value::Bool(false) => "False".to_string(),
         Value::Int(n) => format!("int {}", n),
+        Value::Float(f) => format!("float {:016x}", if f.is_nan() { 0x7ff8000000000000 } else { f.to_bits() }),
         Value::Text(t) => format!("text {}", quote(t)),
         Value::Code(c) => format!("code {}", c.address()),
         Value::Endpoint(n) => format!("endpoint {}", n),

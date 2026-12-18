@@ -101,7 +101,7 @@ footer code { font: 13px var(--mono); color: var(--ink); }
   <footer>
     The last function in the file is the program. If it takes one more argument than you give, the first is <code>print</code>.
     A whole number among the arguments is an integer, and anything else is text.
-    Everything runs in this page: the runtime and Sprig's compiler are about 180 KB of WebAssembly, and nothing you type is sent anywhere.
+    Everything runs in this page: the runtime and Sprig's compiler are about 215 KB of WebAssembly, and nothing you type is sent anywhere.
   </footer>
 </main>
 <script type="module">
@@ -127,6 +127,13 @@ def hello(print, name):
         print(row)
         row = row + " *"
         rows = rows - 1
+` },
+  { name: "an average", words: "3 4 6", source: `# Dividing with / gives a float.
+
+def mean(print, a, b, c):
+    sum = a + b + c
+    print(sum)
+    return sum / 3
 ` },
   { name: "fibonacci", words: "20", source: `def fib(n):
     if n < 2:

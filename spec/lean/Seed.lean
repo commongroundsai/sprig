@@ -10,7 +10,7 @@ namespace Seed
 
 /-- The primitives [17]. -/
 inductive Prim where
-  | add | sub | mul | floordiv | mod | neg | eq | lt | le
+  | add | sub | mul | truediv | floordiv | mod | neg | eq | lt | le
   | len | get | slice | ord | chr | new | append | set | code | fail
 deriving DecidableEq, Repr
 
@@ -20,6 +20,8 @@ inductive Val where
   | none
   | bool (b : Bool)
   | int (i : Int)
+  /-- A float is its 64 bits, by IEEE 754. There is one NaN. -/
+  | float (bits : UInt64)
   | text (s : Array Char)
   | code (c : Code)
   | list (at_ : Nat)
@@ -71,7 +73,7 @@ def Val.sendable : Val → Bool | .code _ => false | v => v.immutable
 
 def Prim.ofName : String → Option Prim
   | "add" => some .add | "sub" => some .sub | "mul" => some .mul
-  | "floordiv" => some .floordiv | "mod" => some .mod | "lt" => some .lt
+  | "floordiv" => some .floordiv | "mod" => some .mod | "lt" => some .lt | "truediv" => some .truediv
   | "neg" => some .neg | "le" => some .le | "eq" => some .eq | "len" => some .len | "getitem" => some .get
   | "slice" => some .slice | "ord" => some .ord | "chr" => some .chr | "list.new" => some .new
   | "append" => some .append | "setitem" => some .set | "code.new" => some .code
@@ -85,6 +87,7 @@ def below (n : Nat) : Val → Do Nat
 def constant : Val → Do Val
   | .int i => fit i
   | .endpoint _ => notYet
+  | .float _ => notYet                              -- a float cannot be written in the text of a Code yet
   | v => if v.immutable then .ok v else error
 
 def named : Val → Do Prim
@@ -127,8 +130,34 @@ def ints (f : Int → Int → Do Val) : Val → Val → Do Val
   | .int a, .int b => f a b
   | _, _ => notYet
 
+/-- The value of a float. Its arithmetic is the machine's, which follows IEEE 754; nothing is proved about it here. -/
+def flo (f : Float) : Val := .float (if f.isNaN then 0x7ff8000000000000 else f.toBits)
+
+/-- Up to here, every integer is exactly a float. An integer past it does not meet a float yet. -/
+def exact : Nat := 9007199254740992
+
+def asFloat : Val → Do Float
+  | .float b => .ok (Float.ofBits b)
+  | .int i => if i.natAbs ≤ exact then .ok (Float.ofInt i) else notYet
+  | _ => notYet
+
+def floats (f : Float → Float → Do Val) (a b : Val) : Do Val := do
+  let x ← asFloat a
+  let y ← asFloat b
+  f x y
+
+/-- Two integers, or two numbers of which one is a float. -/
+def nums (whole : Int → Int → Do Val) (float : Float → Float → Do Val) : Val → Val → Do Val
+  | .int a, .int b => whole a b
+  | .float a, b => floats float (.float a) b
+  | a, .float b => floats float a (.float b)
+  | _, _ => notYet
+
 def equal : Val → Val → Do Val
-  | .int _, .bool _ | .bool _, .int _ => notYet
+  | .int _, .bool _ | .bool _, .int _ | .float _, .bool _ | .bool _, .float _ => notYet
+  | .float a, .float b => .ok (.bool (Float.ofBits a == Float.ofBits b))
+  | .float a, .int b => floats (fun x y => .ok (.bool (x == y))) (.float a) (.int b)
+  | .int a, .float b => floats (fun x y => .ok (.bool (x == y))) (.int a) (.float b)
   | .list _, _ | _, .list _ | .code _, _ | _, .code _ | .endpoint _, _ | _, .endpoint _ => notYet
   | .none, .none => .ok (.bool true)
   | .bool a, .bool b => .ok (.bool (a == b))
@@ -149,13 +178,15 @@ def apply (p : Prim) (xs : List Val) (m : Memory) : Do (Val × Memory) :=
   let pure (v : Do Val) : Do (Val × Memory) := v.map (·, m)
   match p, xs with
   | .add, [.text a, .text b] => .ok (.text (a ++ b), m)     -- two texts are joined
-  | .add, [a, b] => pure (ints (fun a b => fit (a + b)) a b)
-  | .sub, [a, b] => pure (ints (fun a b => fit (a - b)) a b)
-  | .mul, [a, b] => pure (ints (fun a b => fit (a * b)) a b)
+  | .add, [a, b] => pure (nums (fun a b => fit (a + b)) (fun x y => .ok (flo (x + y))) a b)
+  | .sub, [a, b] => pure (nums (fun a b => fit (a - b)) (fun x y => .ok (flo (x - y))) a b)
+  | .mul, [a, b] => pure (nums (fun a b => fit (a * b)) (fun x y => .ok (flo (x * y))) a b)
+  | .truediv, [a, b] => pure (floats (fun x y => if y == 0 then error else .ok (flo (x / y))) a b)
   | .floordiv, [a, b] => pure (ints (fun a b => if b = 0 then error else fit (a.fdiv b)) a b)
   | .mod, [a, b] => pure (ints (fun a b => if b = 0 then error else fit (a.fmod b)) a b)
-  | .lt, [a, b] => pure (ints (fun a b => .ok (.bool (a < b))) a b)
-  | .le, [a, b] => pure (ints (fun a b => .ok (.bool (a ≤ b))) a b)
+  | .lt, [a, b] => pure (nums (fun a b => .ok (.bool (a < b))) (fun x y => .ok (.bool (x < y))) a b)
+  | .le, [a, b] => pure (nums (fun a b => .ok (.bool (a ≤ b))) (fun x y => .ok (.bool (x ≤ y))) a b)
+  | .neg, [.float a] => .ok (flo (-(Float.ofBits a)), m)
   | .neg, [.int a] => pure (fit (-a))
   | .neg, [_] => notYet
   | .eq, [a, b] => pure (equal a b)

@@ -14,9 +14,48 @@ fn plainly(v: &Value) -> String {
         Value::Bool(true) => "True".to_string(),
         Value::Bool(false) => "False".to_string(),
         Value::Int(n) => n.to_string(),
+        Value::Float(f) => float(*f),
         Value::Text(t) => t.iter().collect(),
         Value::Code(c) => format!("code {}", c.address()),
         _ => String::new(),
+    }
+}
+
+/// A float as Python shows it: the shortest digits that give it back, with a point or an exponent.
+pub fn float(f: f64) -> String {
+    if f.is_nan() {
+        return "nan".to_string();
+    }
+    if f.is_infinite() {
+        return if f < 0.0 { "-inf" } else { "inf" }.to_string();
+    }
+    let parts = |text: &str| -> (String, i32) {
+        let (mantissa, exponent) = text.split_once('e').unwrap_or((text, "0"));
+        (mantissa.chars().filter(|c| *c != '.').collect(), exponent.parse().unwrap_or(0))
+    };
+    let (mut digits, mut exponent) = parts(&format!("{:e}", f.abs()));
+    // When the float lies exactly between two answers of that length, Python takes the one that ends in an even
+    // digit. So ask for the float's exact digits, and see whether they are the lower answer and then a single 5.
+    let (all, exactly) = parts(&format!("{:.780e}", f.abs()));
+    let all = all.trim_end_matches('0');
+    if all.len() == digits.len() + 1 && all.ends_with('5') && all[..digits.len()] != digits {
+        let lower = &all[..digits.len()];
+        if lower.bytes().last().is_some_and(|d| (d - b'0') % 2 == 0) {
+            digits = lower.to_string();
+            exponent = exactly;
+        }
+    }
+    let sign = if f.is_sign_negative() { "-" } else { "" };
+    let count = digits.len() as i32;
+    if exponent < -4 || 16 <= exponent {
+        let rest = if count > 1 { format!(".{}", &digits[1..]) } else { String::new() };
+        format!("{}{}{}e{}{:02}", sign, &digits[..1], rest, if exponent < 0 { "-" } else { "+" }, exponent.abs())
+    } else if exponent < 0 {
+        format!("{}0.{}{}", sign, "0".repeat((-exponent - 1) as usize), digits)
+    } else if count <= exponent + 1 {
+        format!("{}{}{}.0", sign, digits, "0".repeat((exponent + 1 - count) as usize))
+    } else {
+        format!("{}{}.{}", sign, &digits[..(exponent + 1) as usize], &digits[(exponent + 1) as usize..])
     }
 }
 
