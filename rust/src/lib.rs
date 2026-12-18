@@ -6,5 +6,6 @@
 pub mod bytecode;
 pub mod execution;
 pub mod host;
+pub mod page;
 pub mod sha256;
 pub mod values;

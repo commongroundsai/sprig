@@ -29,4 +29,15 @@ target/release/sprig compile ../python/examples/hello.sprig
 `tests/command.py` runs the same commands through `sprigrun` in Python, and the output has to be the same, to the wording of
 every refusal. The compiler is inside the program, as the text of its Code objects.
 
-Not here yet: WebAssembly.
+## WebAssembly
+
+```sh
+cargo build --release --target wasm32-unknown-unknown --lib
+python tests/page.py
+```
+
+About 180 KB, with the compiler inside, and no imports: it asks nothing of its host. A request goes in as text and what a
+terminal would show comes out as text ([`page.rs`](src/page.rs)). `tests/page.py` has Node run it and holds its answers
+against `sprigrun`.
+
+Not here yet: the page.

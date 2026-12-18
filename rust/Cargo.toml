@@ -6,6 +6,9 @@ description = "The seed of Sprig: a runtime for Code objects, written after the 
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/commongroundsai/sprig"
 
+[lib]
+crate-type = ["cdylib", "rlib"]
+
 [dependencies]
 
 [profile.release]

@@ -49,6 +49,11 @@ jobs:
         run: python rust/tests/compare.py 1 20000
       - name: The sprig command against sprigrun
         run: python rust/tests/command.py
+      - name: As WebAssembly, run by Node, against sprigrun
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo build --release --locked --target wasm32-unknown-unknown --lib --manifest-path rust/Cargo.toml
+          python rust/tests/page.py
   definition:
     name: Lean definition
     runs-on: ubuntu-latest
