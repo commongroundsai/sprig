@@ -153,6 +153,14 @@ def part(t, i, j):
     return t[i:j]
 def fail(*why): return error(why) if all(map(constant, why)) else not_yet("failing with something that can change")
 
+def plus(a, b):
+    if type(a) is str and type(b) is str: return a + b
+    ints(a, b); return fit(a + b)
+def character(n):
+    if type(n) is not int: not_yet("the character of something that is not an integer")
+    if not 0 <= n <= 0x10FFFF: error("no such character")
+    return chr(n) if not 0xD800 <= n <= 0xDFFF else not_yet("half of a pair, which is not a character")
+
 def divide(a, b):
     ints(a, b); return error("division by zero") if b == 0 else fit(a // b)
 def remainder(a, b):
@@ -164,9 +172,9 @@ def equal(a, b):
 
 # Each is named for the Python it comes from, and not for the types it takes today: `+` may meet more than integers later.
 PRIMITIVES = {
-    "add": lambda a, b: ints(a, b) or fit(a + b), "sub": lambda a, b: ints(a, b) or fit(a - b), "mul": lambda a, b: ints(a, b) or fit(a * b),
+    "add": plus, "sub": lambda a, b: ints(a, b) or fit(a - b), "mul": lambda a, b: ints(a, b) or fit(a * b),
     "floordiv": divide, "mod": remainder, "neg": lambda a: ints(a) or -a, "lt": lambda a, b: ints(a, b) or a < b, "le": lambda a, b: ints(a, b) or a <= b, "eq": equal,
-    "len": length, "getitem": lambda xs, i: xs[place(xs, i)] if length(xs) else place(xs, i), "slice": part, "ord": ordinal,
+    "len": length, "getitem": lambda xs, i: xs[place(xs, i)] if length(xs) else place(xs, i), "slice": part, "ord": ordinal, "chr": character,
     "list.new": lambda *xs: list(xs), "append": lambda xs, v: is_list(xs).append(v), "setitem": lambda xs, i, v: is_list(xs).__setitem__(place(xs, i), v),
     "code.new": lambda args, registers, rows: make_code(args, registers, [tuple(is_list(r)) for r in is_list(rows)]),
     "fail": fail,
@@ -219,7 +227,9 @@ def run(code, args=(), fuel=10**7, space=10**6, lists=False):
                 if row[2] == "code.new" and len(xs) == 3 and type(xs[2]) is list:
                     cost = sum(FRAME + size(r) + sum(map(size, r if type(r) is list else ())) for r in xs[2]); fuel -= cost; take(cost)
                 elif row[2] == "list.new": take(FRAME + len(xs))
-                elif row[2] == "append": take(1)
+                elif row[2] == "append" or row[2] == "chr": take(1)
+                elif row[2] == "add" and len(xs) == 2 and type(xs[0]) is type(xs[1]) is str:
+                    part = len(xs[0]) + len(xs[1]); fuel -= part; take(part)
                 elif row[2] == "slice" and len(xs) == 3 and type(xs[1]) is type(xs[2]) is int:
                     part = min(size(xs[0]), max(0, xs[2] - xs[1])); fuel -= part; take(part)
                 elif row[2] == "eq": fuel -= min(map(size, xs), default=0)

@@ -98,11 +98,12 @@ A compiler is free to make a source cost more or less than before. The aim is a 
 
 ## Primitives
 
-[17] There are eighteen primitives. More may come. **A name never changes its meaning.** Each is named for the Python it comes from, and not for the values it takes today. `add` means Python's `+`: now it adds integers, and anything else is *not yet*.
+[17] There are nineteen primitives. More may come. **A name never changes its meaning.** Each is named for the Python it comes from, and not for the values it takes today. `add` means Python's `+`: now it adds integers, and anything else is *not yet*.
 
 | | Is an error | Is *not yet* |
 | --- | --- | --- |
 | `add` `sub` `mul` `neg`, for `+`, `-`, `*` and `-x` | | a result past 64 bits; anything but integers (`True` is not one) |
+| `add` also joins two texts | | a text and anything else |
 | `floordiv` `mod`, for `//` and `%`, rounding down as in Python | dividing by zero | the same |
 | `lt` `le`, for `<` and `<=` | | anything but integers |
 | `eq`, for `==` | | see [18] |
@@ -110,6 +111,7 @@ A compiler is free to make a source cost more or less than before. The aim is a 
 | `getitem`, for `q[i]`: an item of a list, or a character of a text | past the end | a negative place |
 | `slice`, for `t[i:j]`: part of a text | | a part that is not inside the text; a list |
 | `ord`: the number of a character | | anything but one character |
+| `chr`: the character with this number | a number that no character has | half of a surrogate pair, which is not a character; anything but an integer |
 | `list.new`, from any number of values | | |
 | `append`, and `setitem` for `q[i] = x` | for `setitem`, past the end | anything but a list; a negative place |
 | `code.new`, from a number of arguments, a number of registers, and a list of instructions | not a Code object, by [11] | an instruction or primitive that this version does not know |
@@ -143,8 +145,9 @@ A compiler is free to make a source cost more or less than before. The aim is a 
 - `pass`, which does nothing
 - integers, text in single or double quotes, `None`, `True`, `False` and lists
 - `+ - * // %`, `-x`, and `< > <= >=` on integers, and `==` and `!=` [18], with one comparison at a time
+- `+` between two texts, which joins them
 - `and`, `or` and `not`
-- calls, items as in `q[i]`, parts of a text as in `t[i:j]`, `q.append(x)`, `len` and `ord`
+- calls, items as in `q[i]`, parts of a text as in `t[i:j]`, `q.append(x)`, `len`, `ord` and `chr`
 - `fail(…)`, which stops the run with an error, and `code_new(…)`, which makes a Code object
 - comments
 

@@ -24,7 +24,7 @@ def case(c, args, fuel=10**5):
     if not end[0].startswith("out of"): cases.append([code(c), [value(a) for a in args], [[n, value(v)] for n, v in sent], end[0], *map(value, end[1:])])
 
 def plain(r, made):
-    return r.choice([None, True, False, 0, 1, 2, 3, -1, -7, 10, LIMIT, -LIMIT, LIMIT - 1, 2**40, "", "a", "xyz", "é\U0001f33f", "const", "return", "add", "nothing", r.randrange(-99, 99), *([r.choice(made)] * 3 if made else [])])
+    return r.choice([None, True, False, 0, 1, 2, 3, -1, -7, 10, 97, 55296, 1114111, 1114112, LIMIT, -LIMIT, LIMIT - 1, 2**40, "", "a", "xyz", "é\U0001f33f", "const", "return", "add", "nothing", r.randrange(-99, 99), *([r.choice(made)] * 3 if made else [])])
 def random_code(r, made):
     args = r.randrange(3); registers = args + r.randrange(1, 7); n = r.randrange(2, 14); rows = []
     ready = list(range(args)); some = lambda: r.choice(ready) if ready and r.random() < .93 else r.randrange(registers)
@@ -34,7 +34,7 @@ def random_code(r, made):
         elif k < .37: row = ("copy", to, some())
         elif k < .39: row = ("self", to)
         elif k < .8:
-            p = r.choice([*PRIMITIVES, "list.new", "append", "getitem", "setitem"]); arity = {"neg": 1, "len": 1, "ord": 1, "slice": 3, "setitem": 3, "code.new": 3, "list.new": r.randrange(5), "fail": r.randrange(3)}.get(p, 2)
+            p = r.choice([*PRIMITIVES, "list.new", "append", "getitem", "setitem"]); arity = {"neg": 1, "len": 1, "ord": 1, "chr": 1, "slice": 3, "setitem": 3, "code.new": 3, "list.new": r.randrange(5), "fail": r.randrange(3)}.get(p, 2)
             row = ("do", to, p, *(some() for _ in range(arity if r.random() < .97 else r.randrange(5))))
         elif k < .87: row = ("call", to, r.randrange(args) if args and r.random() < .6 else some(), *(some() for _ in range(1 if r.random() < .7 else r.randrange(3))))
         elif k < .9: row = ("jump", r.randrange(n))
