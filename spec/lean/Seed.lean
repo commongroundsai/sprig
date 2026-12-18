@@ -11,7 +11,7 @@ namespace Seed
 /-- The primitives [17]. -/
 inductive Prim where
   | add | sub | mul | floordiv | mod | neg | eq | lt | le
-  | len | get | slice | ord | new | append | set | code | fail
+  | len | get | slice | ord | chr | new | append | set | code | fail
 deriving DecidableEq, Repr
 
 mutual
@@ -73,7 +73,7 @@ def Prim.ofName : String → Option Prim
   | "add" => some .add | "sub" => some .sub | "mul" => some .mul
   | "floordiv" => some .floordiv | "mod" => some .mod | "lt" => some .lt
   | "neg" => some .neg | "le" => some .le | "eq" => some .eq | "len" => some .len | "getitem" => some .get
-  | "slice" => some .slice | "ord" => some .ord | "list.new" => some .new
+  | "slice" => some .slice | "ord" => some .ord | "chr" => some .chr | "list.new" => some .new
   | "append" => some .append | "setitem" => some .set | "code.new" => some .code
   | "fail" => some .fail | _ => none
 
@@ -148,6 +148,7 @@ def place (n : Nat) : Val → Do Nat
 def apply (p : Prim) (xs : List Val) (m : Memory) : Do (Val × Memory) :=
   let pure (v : Do Val) : Do (Val × Memory) := v.map (·, m)
   match p, xs with
+  | .add, [.text a, .text b] => .ok (.text (a ++ b), m)     -- two texts are joined
   | .add, [a, b] => pure (ints (fun a b => fit (a + b)) a b)
   | .sub, [a, b] => pure (ints (fun a b => fit (a - b)) a b)
   | .mul, [a, b] => pure (ints (fun a b => fit (a * b)) a b)
@@ -170,6 +171,9 @@ def apply (p : Prim) (xs : List Val) (m : Memory) : Do (Val × Memory) :=
   | .slice, [_, _, _] => notYet
   | .ord, [.text s] => if s.size = 1 then .ok (.int (s[0]?.getD ' ').toNat, m) else notYet
   | .ord, [_] => notYet
+  | .chr, [.int n] =>                                       -- half of a surrogate pair is not a character
+      if n < 0 ∨ 0x10FFFF < n then error else if 0xD800 ≤ n ∧ n ≤ 0xDFFF then notYet else .ok (.text #[Char.ofNat n.toNat], m)
+  | .chr, [_] => notYet
   | .new, xs => .ok (.list m.size, m.push xs.toArray)
   | .append, [.list l, v] => if l < m.size then .ok (.none, m.modify l (·.push v)) else error
   | .append, [_, _] => notYet

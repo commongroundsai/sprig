@@ -138,6 +138,17 @@ class CompilerTests(unittest.TestCase):
             self.assertIn(says, str(refused.exception))
             self.assertIn("(line 2, column", str(refused.exception))
 
+    def test_building_a_text(self):
+        source = "def spell(n):\n    digits = '0123456789'\n    text = ''\n    while 0 < n:\n        text = digits[n % 10:n % 10 + 1] + text\n        n = n // 10\n    return text + chr(33) + chr(127807)\n"
+        names = {}
+        exec(source, names)
+        for n in (7, 120, 9223372036854775807):
+            self.assertEqual(run(compile_sprig(source), [n]), names["spell"](n))
+        for body, kind in (("'a' + 1", "not yet"), ("1 + 'a'", "not yet"), ("chr(55296)", "not yet"), ("chr(1114112)", "error"), ("chr(0 - 1)", "error"), ("chr('a')", "not yet")):
+            with self.assertRaises(Stop) as stopped:
+                run(compile_sprig(f"def f():\n    return {body}\n"))
+            self.assertEqual(stopped.exception.kind, kind, body)
+
     def test_keywords_in_a_call_are_left_for_later(self):
         for text in ('print("a", end="")', 'x = print("a", budget=5)', "print(budget=5)"):
             self.assertFalse(accepts(f"def f(print):\n    {text}\n"))

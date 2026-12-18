@@ -70,7 +70,13 @@
     {"source": "def f(a):\n    return -a\n", "args": [7], "sent": [], "value": "-7"},
     {"source": "def gap(a, b):\n    if a < b:\n        d = b - a\n    else:\n        d = a - b\n    assert 0 <= d, \"a gap is never negative\"\n    return d\n", "args": [3, 10], "sent": [], "value": "7"},
     {"source": "def f(a):\n    assert a == 1 or a == 2\n    return a\n", "args": [2], "sent": [], "value": "2"},
-    {"source": "def f(a):\n    if a < 0:\n        pass\n    else:\n        a = -a\n    return a\n", "args": [4], "sent": [], "value": "-4"}
+    {"source": "def f(a):\n    if a < 0:\n        pass\n    else:\n        a = -a\n    return a\n", "args": [4], "sent": [], "value": "-4"},
+    {"source": "def f():\n    return 'a' + 'b'\n", "args": [], "sent": [], "value": "\"ab\""},
+    {"source": "def f():\n    return '' + ''\n", "args": [], "sent": [], "value": "\"\""},
+    {"source": "def f():\n    return chr(97)\n", "args": [], "sent": [], "value": "\"a\""},
+    {"source": "def f():\n    return chr(127807)\n", "args": [], "sent": [], "value": "\"\\u{1f33f}\""},
+    {"source": "def f():\n    return ord(chr(0))\n", "args": [], "sent": [], "value": "0"},
+    {"source": "def f():\n    return len('ab' + 'c' + chr(100))\n", "args": [], "sent": [], "value": "4"}
   ],
   "not_yet": [
     {"source": "def f():\n    return 9223372036854775807 + 1\n", "args": []},
@@ -78,7 +84,6 @@
     {"source": "def f():\n    return -9223372036854775807 - 1\n", "args": []},
     {"source": "def f():\n    return True + 1\n", "args": []},
     {"source": "def f():\n    return True == 1\n", "args": []},
-    {"source": "def f():\n    return 'a' + 'b'\n", "args": []},
     {"source": "def f():\n    return 'a' * 2\n", "args": []},
     {"source": "def f():\n    return 'a' < 'b'\n", "args": []},
     {"source": "def f():\n    return not 1\n", "args": []},
@@ -129,6 +134,10 @@
     {"source": "sprig code 1\nargs 0\nregisters 1\n0 do r0 float.add r0 r0\n1 return r0\n", "args": []},
     {"source": "sprig code 1\nargs 0\nregisters 1\n0 fly r0\n1 return r0\n", "args": []},
     {"source": "def f(a):\n    return +a\n", "args": [7]},
-    {"source": "def f(a):\n    assert a\n    return a\n", "args": [1]}
+    {"source": "def f(a):\n    assert a\n    return a\n", "args": [1]},
+    {"source": "def f():\n    return 'a' + 1\n", "args": []},
+    {"source": "def f():\n    return chr(55296)\n", "args": []},
+    {"source": "def f():\n    return chr('a')\n", "args": []},
+    {"source": "def f():\n    return chr(True)\n", "args": []}
   ]
 }

@@ -178,8 +178,8 @@ def new_name(name, place):
 def builtin(name):
     if name == "len":
         return "len"
-    if name == "ord":
-        return "ord"
+    if name == "ord" or name == "chr":
+        return name
     if name == "code_new":
         return "code.new"
     if name == "fail":
