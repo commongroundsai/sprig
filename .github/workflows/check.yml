@@ -47,6 +47,8 @@ jobs:
         working-directory: rust
       - name: Against the definition, on ends, values, messages, fuel and space
         run: python rust/tests/compare.py 1 20000
+      - name: The sprig command against sprigrun
+        run: python rust/tests/command.py
   definition:
     name: Lean definition
     runs-on: ubuntu-latest

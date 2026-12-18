@@ -5,5 +5,6 @@
 //! same order, and the same prices at the same moments. Where the two differ, this one is wrong.
 pub mod bytecode;
 pub mod execution;
+pub mod host;
 pub mod sha256;
 pub mod values;

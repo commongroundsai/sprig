@@ -18,4 +18,15 @@ case is the compiler compiling itself, which takes about a third of a second her
 
 Where the two differ, this one is wrong.
 
-Not here yet: a command to run a program, and WebAssembly.
+## The command
+
+```sh
+target/release/sprig ../python/examples/hello.sprig you
+target/release/sprig eval "2 * (3 + 4)"
+target/release/sprig compile ../python/examples/hello.sprig
+```
+
+`tests/command.py` runs the same commands through `sprigrun` in Python, and the output has to be the same, to the wording of
+every refusal. The compiler is inside the program, as the text of its Code objects.
+
+Not here yet: WebAssembly.

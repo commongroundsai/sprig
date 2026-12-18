@@ -398,6 +398,27 @@ pub fn read(m: &mut Machine, source: &str, known: &[Rc<Code>]) -> Option<Rc<Code
     Some(code)
 }
 
+/// A Code object with every Code object it uses, each once, the used before the user.
+pub fn write_bundle(code: &Rc<Code>) -> String {
+    fn gather(code: &Rc<Code>, seen: &mut Vec<String>, texts: &mut Vec<String>) {
+        if seen.iter().any(|a| a == code.address()) {
+            return;
+        }
+        for row in &code.rows {
+            if let Row::Const(_, Value::Code(inside)) = row {
+                gather(inside, seen, texts);
+            }
+        }
+        if !seen.iter().any(|a| a == code.address()) {
+            seen.push(code.address().to_string());
+            texts.push(write(code));
+        }
+    }
+    let (mut seen, mut texts) = (Vec::new(), Vec::new());
+    gather(code, &mut seen, &mut texts);
+    texts.join("\n")
+}
+
 /// A file of several Code objects, each after the ones it uses, with a blank line between. The last is the program.
 pub fn read_bundle(m: &mut Machine, source: &str) -> Option<Rc<Code>> {
     let mut known: Vec<Rc<Code>> = Vec::new();
