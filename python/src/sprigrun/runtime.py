@@ -15,8 +15,8 @@ HEADER = "sprig code 1"
 
 
 class Stop(Exception):
-    """The run is over without a value. kind: "error", "not yet", "out of fuel" or "out of space". `depth`: how many calls it was inside."""
-    depth = 0
+    """The run is over without a value. kind: "error", "not yet", "out of fuel" or "out of space". `depth`: how many calls it was inside. `spent`: the fuel it had used."""
+    depth = spent = 0
     def __init__(self, kind, why): super().__init__(kind, why); self.kind, self.why = kind, why
 
 def error(why): raise Stop("error", why)          # it will always be this error
@@ -200,7 +200,7 @@ def run(code, args=(), fuel=10**7, space=10**6, lists=False):
         take(c.registers + FRAME)                          # before making room for them
         frames.append([c, 0, list(xs) + [EMPTY] * (c.registers - c.args), to])
     if not all(type(x) is Endpoint or constant(x) or lists and type(x) is list for x in args): not_yet("an argument that can change")
-    frames = []
+    frames, start = [], fuel
     try:
         enter(code, list(args), None)
         while True:
@@ -242,5 +242,5 @@ def run(code, args=(), fuel=10**7, space=10**6, lists=False):
                 if not frames: return value if constant(value) else not_yet("a result that can change")
                 frames[-1][2][to] = value
     except Stop as stop:
-        stop.depth = len(frames)
+        stop.depth, stop.spent = len(frames), start - fuel
         raise

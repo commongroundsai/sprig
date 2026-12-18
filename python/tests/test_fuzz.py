@@ -39,6 +39,12 @@ class FuzzTests(unittest.TestCase):
         self.assertIn('first("")', lines["first"] + lines["first"].replace("[]", '""'))
         self.assertTrue(lines["grow"].startswith("FAILS     grow(["), lines["grow"])
 
+    def test_many_arguments_and_shapes(self):
+        source = "def needs(q, a, b, c, flag):\n    assert len(q) == 3\n    if flag:\n        return q[0] + a\n    return b + c\n\ndef wrong(a, b, c, d, flag):\n    assert 0 <= a and a <= 100\n    pass\n    if flag:\n        assert a != 7\n"
+        good, lines = said(source)
+        self.assertTrue(lines["needs"].startswith("held"), lines["needs"])
+        self.assertTrue(lines["wrong"].startswith("FAILS     wrong(7, "), lines["wrong"])
+
     def test_only_preconditions_claim_nothing(self):
         self.assertIn("claims.", said("def f(a):\n    assert a < 3\n")[1]["f"])
 
