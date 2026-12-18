@@ -40,4 +40,4 @@ About 180 KB, with the compiler inside, and no imports: it asks nothing of its h
 terminal would show comes out as text ([`page.rs`](src/page.rs)). `tests/page.py` has Node run it and holds its answers
 against `sprigrun`.
 
-Not here yet: the page.
+The page that uses it is in [`../web`](../web).

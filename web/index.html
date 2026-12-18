@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprig terminal</title>
+<meta name="claude:search" content="A page that runs programs in Sprig, a small language that reads like Python, inside the browser. Write or pick a program on the left, give it arguments, and press Run to see what it prints in a plain terminal on the right. Also shows the compiled Code object. A playground or REPL for the alpha of Sprig.">
+<style>
+:root {
+  /* Layout: a program on the left, a terminal on the right, one command line between them. Stacks on a phone. */
+  --paper: #f2f5f1;
+  --pane: #ffffff;
+  --well: #e7ece6;
+  --ink: #17211b;
+  --muted: #586a5e;
+  --line: #ccd5cd;
+  --leaf: #2a7a4b;
+  --stop: #a3302a;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111613; --pane: #171d19; --well: #0c100e; --ink: #e2e9e3; --muted: #93a398; --line: #29332c; --leaf: #70c48d; --stop: #f0877c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #111613; --pane: #171d19; --well: #0c100e; --ink: #e2e9e3; --muted: #93a398; --line: #29332c; --leaf: #70c48d; --stop: #f0877c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--body); }
+main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 28px; display: flex; flex-direction: column; gap: 14px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+h1 { margin: 0; font: 600 20px/1.2 var(--mono); letter-spacing: -0.01em; }
+h1 span { color: var(--leaf); }
+header p { margin: 0; color: var(--muted); max-width: 65ch; }
+.panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+.pane { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--pane); overflow: hidden; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 7px 10px; border-bottom: 1px solid var(--line); font: 13px/1.4 var(--mono); color: var(--muted); }
+.bar .name { margin-right: auto; color: var(--ink); }
+.bar button, .bar select { padding: 3px 10px; font-size: 13px; }
+.bar select { min-width: 0; max-width: 100%; }
+textarea, pre, input, select, button { font: 14px/1.55 var(--mono); color: var(--ink); }
+#source { flex: 1; min-height: 340px; width: 100%; padding: 12px; border: 0; resize: vertical; background: var(--pane); tab-size: 4; white-space: pre; overflow: auto; }
+#screen { flex: 1; min-height: 340px; max-height: 70vh; margin: 0; padding: 12px; background: var(--well); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+#screen .asked { color: var(--muted); }
+#screen .asked b { color: var(--leaf); font-weight: 600; }
+#screen .stopped { color: var(--stop); }
+#screen .value { font-weight: 600; }
+#screen .note { color: var(--muted); }
+.command { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--line); background: var(--pane); }
+.command label { color: var(--muted); font: 14px/1.55 var(--mono); white-space: nowrap; }
+.command label b { color: var(--leaf); font-weight: 600; }
+#words { flex: 1; min-width: 0; padding: 5px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); }
+button, select { padding: 5px 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); cursor: pointer; }
+button:hover, select:hover { border-color: var(--muted); }
+#run { background: var(--leaf); border-color: var(--leaf); color: var(--pane); font-weight: 600; }
+#run:disabled { opacity: 0.5; cursor: default; }
+:focus-visible { outline: 2px solid var(--leaf); outline-offset: 1px; }
+footer { color: var(--muted); font-size: 13.5px; max-width: 80ch; }
+footer code { font: 13px var(--mono); color: var(--ink); }
+@media (max-width: 760px) {
+  .panes { grid-template-columns: minmax(0, 1fr); }
+  #source, #screen { min-height: 240px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><span>sprig</span> terminal</h1>
+    <p>A small language that reads like Python. A program reaches outside only through what it is given. Alpha: anything here may change.</p>
+  </header>
+  <div class="panes">
+    <section class="pane" aria-label="The program">
+      <div class="bar">
+        <span class="name">program.sprig</span>
+        <label for="examples">Examples</label>
+        <select id="examples"></select>
+      </div>
+      <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Sprig source" title="Tab indents by four spaces. Press Esc and then Tab to move on."></textarea>
+      <form class="command" id="command">
+        <label for="words"><b>$</b> sprig program.sprig</label>
+        <input id="words" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="arguments" aria-label="Arguments">
+        <button id="run" type="submit" disabled>Run</button>
+      </form>
+    </section>
+    <section class="pane" aria-label="The terminal">
+      <div class="bar">
+        <span class="name">terminal</span>
+        <button id="code" type="button" disabled title="Show what the compiler makes of this program">Code object</button>
+        <button id="clear" type="button">Clear</button>
+      </div>
+      <pre id="screen" aria-live="polite"><span class="note">Starting the runtime…
+</span></pre>
+    </section>
+  </div>
+  <footer>
+    The last function in the file is the program. If it takes one more argument than you give, the first is <code>print</code>.
+    A whole number among the arguments is an integer, and anything else is text.
+    Everything runs in this page: the runtime and Sprig's compiler are about 180 KB of WebAssembly, and nothing you type is sent anywhere.
+  </footer>
+</main>
+<script type="module">
+import { load } from "./sprig.js";
+
+const EXAMPLES = [
+  { name: "hello", words: "you", source: `# A program is given its way to print. It has no other way out.
+
+def hello(print, name):
+    print("hello")
+    print(name)
+` },
+  { name: "add up", words: "100", source: `def total(n):
+    sum = 0
+    while 0 < n:
+        sum = sum + n
+        n = n - 1
+    return sum
+` },
+  { name: "a triangle", words: "6", source: `def triangle(print, rows):
+    row = "*"
+    while 0 < rows:
+        print(row)
+        row = row + " *"
+        rows = rows - 1
+` },
+  { name: "fibonacci", words: "20", source: `def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+` },
+  { name: "what a function needs", words: "-3", source: `# The assertions that open a function say what it needs.
+
+def half(n):
+    assert 0 <= n, "half is for numbers that are not negative"
+    return n // 2
+` },
+  { name: "not yet", words: "3", source: `# Sprig is small. What it does not have yet, it refuses, and says where.
+
+def count(print, n):
+    for i in range(n):
+        print(i)
+` },
+  { name: "a loop that never ends", words: "", source: `# Every run has fuel, so every run ends.
+
+def forever():
+    while True:
+        pass
+` },
+];
+
+const $ = (id) => document.getElementById(id);
+const source = $("source"), words = $("words"), screen = $("screen"), examples = $("examples");
+const kept = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+const keep = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
+
+for (const [i, example] of EXAMPLES.entries()) examples.add(new Option(example.name, i));
+examples.add(new Option("yours", "yours"));
+function show(example) { source.value = example.source; words.value = example.words; }
+if (kept("sprig.source") === null) show(EXAMPLES[0]);
+else { source.value = kept("sprig.source"); words.value = kept("sprig.words") ?? ""; examples.value = "yours"; }
+examples.addEventListener("change", () => { if (examples.value !== "yours") { show(EXAMPLES[examples.value]); remember(); source.focus(); } });
+function remember() { keep("sprig.source", source.value); keep("sprig.words", words.value); }
+source.addEventListener("input", () => { examples.value = "yours"; remember(); });
+words.addEventListener("input", remember);
+
+function say(kind, text) {
+  const span = document.createElement("span");
+  span.className = kind; span.textContent = text;
+  screen.append(span); screen.scrollTop = screen.scrollHeight;
+  return span;
+}
+
+// Sprig is indented by four spaces, so Tab gives four, and a new line keeps the indentation of the one before.
+let leaving = false;
+source.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") { leaving = true; return; }
+  if ((event.metaKey || event.ctrlKey) && event.key === "Enter") { event.preventDefault(); run(); return; }
+  if (event.key === "Tab" && !leaving && !event.shiftKey) { event.preventDefault(); source.setRangeText("    ", source.selectionStart, source.selectionEnd, "end"); source.dispatchEvent(new Event("input")); }
+  else if (event.key === "Enter" && !event.isComposing) {
+    const before = source.value.slice(0, source.selectionStart), line = before.slice(before.lastIndexOf("\n") + 1);
+    const indent = line.match(/^ */)[0] + (line.trimEnd().endsWith(":") ? "    " : "");
+    event.preventDefault(); source.setRangeText("\n" + indent, source.selectionStart, source.selectionEnd, "end"); source.dispatchEvent(new Event("input"));
+  }
+  leaving = false;
+});
+
+let sprig = null;
+function given() { return words.value.trim() ? words.value.trim().split(/\s+/) : []; }
+function run() {
+  if (!sprig) return;
+  const args = given();
+  const asked = say("asked", ""); asked.append(Object.assign(document.createElement("b"), { textContent: "$ " }), "sprig program.sprig" + args.map((word) => " " + word).join("") + "\n");
+  const started = performance.now(), done = sprig.ask("run", source.value, args);
+  say(done.ok ? "said" : "stopped", done.text);
+  if (done.ok && !done.text) say("note", "(it gave None, and printed nothing)\n");
+  if (/out of fuel/.test(done.text)) say("note", `It was given ${(20000000).toLocaleString("en")} units of fuel, and used them in ${Math.round(performance.now() - started)} ms.\n`);
+  say("note", "\n");
+}
+$("command").addEventListener("submit", (event) => { event.preventDefault(); run(); });
+$("code").addEventListener("click", () => {
+  if (!sprig) return;
+  const asked = say("asked", ""); asked.append(Object.assign(document.createElement("b"), { textContent: "$ " }), "sprig compile program.sprig\n");
+  const done = sprig.ask("compile", source.value);
+  say(done.ok ? "said" : "stopped", done.text); say("note", "\n");
+});
+$("clear").addEventListener("click", () => { screen.textContent = ""; });
+
+try {
+  const response = await fetch(new URL("./sprig.wasm", import.meta.url));
+  if (!response.ok) throw new Error("sprig.wasm: " + response.status);
+  sprig = await load(await response.arrayBuffer());
+  screen.textContent = "";
+  $("run").disabled = $("code").disabled = false;
+  run();
+} catch (error) {
+  screen.textContent = "";
+  say("stopped", "The runtime could not start here.\n" + error + "\n");
+  say("note", "It needs WebAssembly, and the file sprig.wasm beside this page.\n");
+}
+</script>
+</body>
+</html>
