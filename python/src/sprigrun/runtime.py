@@ -91,13 +91,10 @@ def write(code):
         if type(v) is int: return f"int {v}"
         if type(v) is str: return f"text {quote(v)}"
         return f"code {address(v)}"
-    def operand(kind, x): return value(x) if kind == "v" else f"L{x}" if kind == "t" else x if kind == "p" else f"r{x}"
-    shapes = [SHAPE[row[0]].replace("*", "r" * len(row)) for row in code.rows]
-    places = {x for row, shape in zip(code.rows, shapes) for kind, x in zip(shape, row[1:]) if kind == "t"}
+    def operand(kind, x): return value(x) if kind == "v" else str(x) if kind in "tp" else f"r{x}"
     lines = [f"{HEADER}\nargs {code.args}\nregisters {code.registers}"]
-    for i, (row, shape) in enumerate(zip(code.rows, shapes)):
-        if i in places: lines.append(f"L{i}:")
-        lines.append("  " + " ".join([row[0]] + [operand(kind, x) for kind, x in zip(shape, row[1:])]))
+    for i, row in enumerate(code.rows):               # each line begins with its number, which is what a jump names
+        lines.append(" ".join([str(i), row[0]] + [operand(kind, x) for kind, x in zip(SHAPE[row[0]].replace("*", "r" * len(row)), row[1:])]))
     return "\n".join(lines) + "\n"
 
 def address(code): return code.address
@@ -109,15 +106,15 @@ def read(text, find):
         if head != HEADER: not_yet("this kind of file")
         rows = []
         for line in lines:
-            if line.endswith(":"): continue            # a label says nothing new; writing it again checks it
-            op, *rest = line[2:].split(" ", 2) if line.startswith("  const ") else line[2:].split(" ")
+            body = line.partition(" ")[2]               # its number says nothing new; writing it again checks it
+            op, *rest = body.split(" ", 2) if body.startswith("const ") else body.split(" ")
             if op == "const":
                 kind, _, word = rest[1].partition(" ")
                 v = {"None": lambda: None, "True": lambda: True, "False": lambda: False, "int": lambda: int(word), "text": lambda: unquote(word),
                      "code": lambda: find(word)}[kind]()
                 rows.append((op, int(rest[0][1:]), v))
             elif op == "do": rows.append((op, int(rest[0][1:]), rest[1], *(int(x[1:]) for x in rest[2:])))
-            else: rows.append((op, *(int(x[1:]) for x in rest)))
+            else: rows.append((op, *(int(x[1:]) if x.startswith("r") else int(x) for x in rest)))
         code = make_code(int(args.removeprefix("args ")), int(registers.removeprefix("registers ")), rows)
     except (ValueError, KeyError, IndexError, OverflowError): error("not a Code: it cannot be read")
     if write(code) != text: error("not a Code: it is not written in the one way")
