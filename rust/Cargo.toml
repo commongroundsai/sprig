@@ -1,0 +1,12 @@
+[package]
+name = "sprig-runtime"
+version = "0.1.0-alpha.1"
+edition = "2021"
+description = "The seed of Sprig: a runtime for Code objects, written after the definition in Sprig"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/commongroundsai/sprig"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
