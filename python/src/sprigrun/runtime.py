@@ -108,8 +108,10 @@ def read(text, find):
         for line in lines:
             body = line.partition(" ")[2]               # its number says nothing new; writing it again checks it
             op, *rest = body.split(" ", 2) if body.startswith("const ") else body.split(" ")
+            if op not in SHAPE: not_yet(f"instruction {op!r}")          # a later version may have it, with operands we cannot read
             if op == "const":
                 kind, _, word = rest[1].partition(" ")
+                if kind not in ("None", "True", "False", "int", "text", "code"): not_yet(f"a constant of the kind {kind!r}")
                 v = {"None": lambda: None, "True": lambda: True, "False": lambda: False, "int": lambda: int(word), "text": lambda: unquote(word),
                      "code": lambda: find(word)}[kind]()
                 rows.append((op, int(rest[0][1:]), v))

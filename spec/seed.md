@@ -119,7 +119,7 @@ A compiler is free to make a source cost more or less than before. The aim is a 
 
 [18] `eq` gives `False` for values of different kinds. It is *not yet* for lists, Code objects and endpoints, and for `True` or `False` against an integer. (Python says that `True` equals `1`, and Sprig has not decided.)
 
-[19] The wrong number of operands is an error. A Code object that names an unknown primitive is refused when it is read, as *not yet*.
+[19] The wrong number of operands is an error. So is a text that cannot be read. But an instruction, a primitive or a kind of constant that this version does not know is *not yet*, whatever stands after it on its line: a later version may have it, and an error has to stay an error [2]. A Code object that names an unknown primitive is refused when it is read, as *not yet*.
 
 ## Fuel and space
 

@@ -24,6 +24,13 @@ class RuntimeTests(unittest.TestCase):
             with self.subTest(new=new):
                 self.assertNotEqual(kind(lambda: read(ONE.replace(old, new), None)), "value")
 
+    def test_what_a_later_version_may_read_is_not_an_error(self):
+        """An error stays an error for ever. So what this version merely does not know must be not yet."""
+        for line in ("0 fly r0", "0 fly north by north-west", "0 const r0 float 0x1.8p+0", "0 const r0 bytes 00ff", "0 do r0 no.such r0", "0 const r0 int 99999999999999999999"):
+            self.assertEqual(kind(lambda: read(ONE.replace("0 const r0 int 1", line), None)), "not yet", line)
+        for line in ("0 const r0", "0 const r0 int x", "0 copy r0 north", "0 const r0 code nowhere"):
+            self.assertEqual(kind(lambda: read(ONE.replace("0 const r0 int 1", line), {}.__getitem__)), "error", line)
+
     def test_damaged_files(self):
         rng, parts = random.Random(4), write_bundle(compiler()).split("\n\n")
         for _ in range(120):
