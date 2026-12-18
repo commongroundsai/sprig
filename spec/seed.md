@@ -23,12 +23,12 @@ The compiler turns source into a **Code object**: instructions that the runtime 
 sprig code 1
 args 0
 registers 3
-  const r0 int 2
-  const r1 int 3
-  const r2 int 4
-  do r1 add r1 r2
-  do r0 mul r0 r1
-  return r0
+0 const r0 int 2
+1 const r1 int 3
+2 const r2 int 4
+3 do r1 add r1 r2
+4 do r0 mul r0 r1
+5 return r0
 ```
 
 ## The promise
@@ -78,15 +78,15 @@ A compiler is free to make a source cost more or less than before. The aim is a 
 | `self r` | put the Code object that is running in `r` |
 | `do r add a b …` | do the primitive with this name [17], and put the result in `r` |
 | `call r f a b …` | run the Code object that is in `f`, and put the result in `r`; or send a message, if `f` holds an endpoint [23] |
-| `jump L` | go on at `L` |
-| `branch r L M` | go to `L` if `r` is `True`, and to `M` if it is `False`. Anything else is *not yet* |
+| `jump n` | go on at line `n` |
+| `branch r n m` | go to line `n` if `r` is `True`, and to `m` if it is `False`. Anything else is *not yet* |
 | `return r` | finish, with the value in `r` |
 
-[11] **A Code object is checked once, when it is made**, whether it was read from text or made by a program. Each instruction is one of the eight, each register and label exists, and the last instruction cannot run off the end.
+[11] **A Code object is checked once, when it is made**, whether it was read from text or made by a program. Each instruction is one of the eight, each register and each line that it goes to exists, and the last instruction cannot run off the end.
 
 ## The text of a Code object
 
-[12] **There is exactly one way to write a Code object**, and any other is refused. There are two spaces before an instruction and one between words. A label such as `L7:` stands before each instruction that another one goes to, and only there. Its number is the instruction's place, counting from 0.
+[12] **There is exactly one way to write a Code object**, and any other is refused. After the three lines of its head, each instruction has a line, which begins with its number, counting from 0. An instruction that goes elsewhere names the number of the line. There is one space between words.
 
 [13] **The text holds only what matters to a run.** Names of variables and lines of the source are not in it. A binary form may come later, for size and speed, and will have to turn back into exactly this text.
 

@@ -4,7 +4,7 @@ import unittest
 from sprigrun.runtime import LIMIT, PRIMITIVES, Endpoint, Stop, make_code, read, read_bundle, run, write, write_bundle
 from sprigrun.sprig import compile as compile_sprig, compiler
 
-ONE = "sprig code 1\nargs 0\nregisters 1\n  const r0 int 1\n  return r0\n"
+ONE = "sprig code 1\nargs 0\nregisters 1\n0 const r0 int 1\n1 return r0\n"
 
 
 def kind(act):
@@ -18,9 +18,9 @@ def kind(act):
 class RuntimeTests(unittest.TestCase):
     def test_one_way_to_write_a_code(self):
         self.assertEqual(run(read(ONE, None)), 1)
-        for old, new in (("int 1", "int 01"), ("int 1", "int +1"), ("int 1", "int \u0661"), ("int 1", "int -0"), ("int 1", "int 1_0"), ("  return", " return"), ("r0 int", "r0  int"),
-                         ("\n  return", "\nL1:\n  return"), ("int 1", 'text "\\u{61}"'), ("int 1", 'text "\u00e9"'), ("int 1", 'text "\\u{d800}"'), ("args 0", "args 00"),
-                         ("code 1", "code 2"), ("registers 1", "registers 0"), ("return r0", "return r1"), ("  return r0\n", ""), ("return r0\n", "return r0\n\n")):
+        for old, new in (("int 1", "int 01"), ("int 1", "int +1"), ("int 1", "int \u0661"), ("int 1", "int -0"), ("int 1", "int 1_0"), ("1 return", "2 return"), ("1 return", " 1 return"), ("1 return", "01 return"), ("1 return", "return"), ("r0 int", "r0  int"),
+                         ("\n1 return", "\nL1:\n1 return"), ("int 1", 'text "\\u{61}"'), ("int 1", 'text "\u00e9"'), ("int 1", 'text "\\u{d800}"'), ("args 0", "args 00"),
+                         ("code 1", "code 2"), ("registers 1", "registers 0"), ("return r0", "return r1"), ("1 return r0\n", ""), ("return r0\n", "return r0\n\n")):
             with self.subTest(new=new):
                 self.assertNotEqual(kind(lambda: read(ONE.replace(old, new), None)), "value")
 
