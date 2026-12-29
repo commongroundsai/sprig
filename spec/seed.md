@@ -159,7 +159,7 @@ Each block is indented by four spaces. A condition must be `True` or `False`, an
 
 [28] **Hidden characters are refused in source**: control characters, and characters that are invisible or change the order of the text around them. (A tab may stand in a comment.) What one sees is what runs.
 
-[29] **If you know Python, you can read and write Sprig.** Today, wherever a program gives a value, Python gives the same one, and what Sprig accepts, Python accepts. This is tested, against CPython 3.15.2 among others. Sprig may come to differ at the edges, where something cleaner is worth it. Each such place will be listed here, and there is none yet. `fail` and `code_new` are not in Python, and have to be supplied there.
+[29] **If you know Python, you can read and write Sprig.** Today, wherever a program gives a value, Python gives the same one, and what Sprig accepts, Python accepts. This is tested, against CPython 3.15.2 among others. Sprig may come to differ at the edges, where something cleaner is worth it. Each such place will be listed here, and there is none yet. A difference that is not listed is a bug. `fail` and `code_new` are not in Python, and have to be supplied there.
 
 [30] **The assertions that open a function are its preconditions**: what it needs from whoever calls it. They end at the first other statement, which may be `pass`. The assertions after that are what the function claims. All of them run as any assertion does. `sprigrun --fuzz FILE` tries every function on many inputs. It passes over those that do not meet its preconditions, and looks for one that makes it stop with an error.
 
