@@ -34,6 +34,28 @@ jobs:
           "$RUNNER_TEMP/sprigrun-smoke/bin/python" -m sprigrun --version
           "$RUNNER_TEMP/sprigrun-smoke/bin/python" -c 'import importlib.metadata, sprigrun; assert importlib.metadata.version("sprigrun") == sprigrun.__version__'
           "$RUNNER_TEMP/sprigrun-smoke/bin/python" -m unittest discover -s "$GITHUB_WORKSPACE/python/tests" -v
+  rust:
+    name: Rust runtime
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: cargo build --release --locked
+        working-directory: rust
+      - name: Against the definition, on ends, values, messages, fuel and space
+        run: python rust/tests/compare.py 1 20000
+      - name: Floats are shown as Python shows them
+        run: python rust/tests/shown.py
+      - name: The sprig command against sprigrun
+        run: python rust/tests/command.py
+      - name: As WebAssembly, run by Node, against sprigrun
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo build --release --locked --target wasm32-unknown-unknown --lib --manifest-path rust/Cargo.toml
+          python rust/tests/page.py
   definition:
     name: Lean definition
     runs-on: ubuntu-latest

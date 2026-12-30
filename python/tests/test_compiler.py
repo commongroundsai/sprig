@@ -9,7 +9,7 @@ import warnings
 
 from programs import Maker
 from sprigrun.runtime import Stop, run, write_bundle
-from sprigrun.sprig import Refused, compile as compile_sprig, compiler
+from sprigrun.sprig import Refused, compile as compile_sprig, compiler, show
 
 PACKAGE = Path(sys.modules["sprigrun"].__file__).parent
 SOURCE = (PACKAGE / "compiler.sprig").read_text(encoding="ascii")
@@ -137,6 +137,28 @@ class CompilerTests(unittest.TestCase):
                 compile_sprig(f"def f(a):\n    {body}\n")
             self.assertIn(says, str(refused.exception))
             self.assertIn("(line 2, column", str(refused.exception))
+
+    def test_floats(self):
+        source = "def mean(q):\n    sum = 0\n    at = 0\n    while at < len(q):\n        sum = sum + q[at]\n        at = at + 1\n    return sum / len(q)\n\ndef f(a, b, c):\n    return mean([a, b, c, a / b, b * c - a]) / (c - a)\n"
+        names = {}
+        exec(source, names)
+        rng, refused = random.Random(5), 0
+        for _ in range(300):
+            a, b, c = (rng.choice([rng.randrange(-9, 9), rng.random() * 10 ** rng.randrange(-5, 5), 2**53, 0.1]) for _ in range(3))
+            try:
+                want = names["f"](a, b, c)
+            except ZeroDivisionError:
+                want = "error"
+            try:
+                got = run(compile_sprig(source), [a, b, c])
+            except Stop as stop:
+                got = stop.kind
+            if got == "not yet":                # an integer past 64 bits, or past 2^53 beside a float. Python goes on, and we do not yet
+                refused += 1
+                continue
+            self.assertTrue(got == want and type(got) is type(want) or got != got and want != want, (a, b, c, got, want))
+        self.assertLess(refused, 150)
+        self.assertEqual(show(run(compile_sprig("def f():\n    return 1 / 10 + 2 / 10\n"))), "0.30000000000000004")
 
     def test_building_a_text(self):
         source = "def spell(n):\n    digits = '0123456789'\n    text = ''\n    while 0 < n:\n        text = digits[n % 10:n % 10 + 1] + text\n        n = n // 10\n    return text + chr(33) + chr(127807)\n"

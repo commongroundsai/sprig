@@ -57,9 +57,13 @@ A compiler is free to make a source cost more or less than before. The aim is a 
 
 ## Values
 
-[5] The values are `None`, `True`, `False`, integers, text, lists, Code objects, and endpoints [23].
+[5] The values are `None`, `True`, `False`, integers, floats, text, lists, Code objects, and endpoints [23].
 
 [6] Integers go from −(2^63 − 1) to 2^63 − 1. Anything past that is *not yet*, also on the way to a smaller result.
+
+[6a] **A float is 64 bits by IEEE 754**, and `+ - * /` on floats give what that standard says, rounding to the nearest. So they are the same on every machine. A float comes from `/`: there is no way to write one out yet, and a float cannot be a constant in a Code object yet. There are infinities, and there is one value that is not a number, which equals nothing, itself included.
+
+[6b] **An integer meets a float only where it is exactly one**: from −2^53 to 2^53. There it counts as that float, as in Python. An integer past that, with a float or under `/`, is *not yet*: Python would round it, and we have not decided to.
 
 [7] Text is a sequence of Unicode characters.
 
@@ -98,14 +102,15 @@ A compiler is free to make a source cost more or less than before. The aim is a 
 
 ## Primitives
 
-[17] There are nineteen primitives. More may come. **A name never changes its meaning.** Each is named for the Python it comes from, and not for the values it takes today. `add` means Python's `+`: now it adds integers, and anything else is *not yet*.
+[17] There are twenty primitives. More may come. **A name never changes its meaning.** Each is named for the Python it comes from, and not for the values it takes today. `add` means Python's `+`: now it adds integers, and anything else is *not yet*.
 
 | | Is an error | Is *not yet* |
 | --- | --- | --- |
-| `add` `sub` `mul` `neg`, for `+`, `-`, `*` and `-x` | | a result past 64 bits; anything but integers (`True` is not one) |
+| `add` `sub` `mul` `neg`, for `+`, `-`, `*` and `-x` | | an integer result past 64 bits; anything but numbers (`True` is not one); see [6b] |
+| `truediv`, for `/`: always a float | dividing by zero | anything but numbers; see [6b] |
 | `add` also joins two texts | | a text and anything else |
-| `floordiv` `mod`, for `//` and `%`, rounding down as in Python | dividing by zero | the same |
-| `lt` `le`, for `<` and `<=` | | anything but integers |
+| `floordiv` `mod`, for `//` and `%`, rounding down as in Python | dividing by zero | a float; anything but integers |
+| `lt` `le`, for `<` and `<=` | | anything but numbers; see [6b] |
 | `eq`, for `==` | | see [18] |
 | `len` | | anything but a text or a list |
 | `getitem`, for `q[i]`: an item of a list, or a character of a text | past the end | a negative place |
@@ -117,7 +122,7 @@ A compiler is free to make a source cost more or less than before. The aim is a 
 | `code.new`, from a number of arguments, a number of registers, and a list of instructions | not a Code object, by [11] | an instruction or primitive that this version does not know |
 | `fail`, with any number of values | always | |
 
-[18] `eq` gives `False` for values of different kinds. It is *not yet* for lists, Code objects and endpoints, and for `True` or `False` against an integer. (Python says that `True` equals `1`, and Sprig has not decided.)
+[18] `eq` gives `False` for values of different kinds. An integer and a float are of one kind here, numbers, and are equal if they are the same number [6b]. It is *not yet* for lists, Code objects and endpoints, and for `True` or `False` against a number. (Python says that `True` equals `1`, and Sprig has not decided.)
 
 [19] The wrong number of operands is an error. So is a text that cannot be read. But an instruction, a primitive or a kind of constant that this version does not know is *not yet*, whatever stands after it on its line: a later version may have it, and an error has to stay an error [2]. A Code object that names an unknown primitive is refused when it is read, as *not yet*.
 
@@ -166,7 +171,7 @@ text 64
 - `assert test` and `assert test, message`, which stop the run with an error if the test is `False`
 - `pass`, which does nothing
 - integers, text in single or double quotes, `None`, `True`, `False` and lists
-- `+ - * // %`, `-x`, and `< > <= >=` on integers, and `==` and `!=` [18], with one comparison at a time
+- `+ - * / // %`, `-x`, and `< > <= >=` on numbers, and `==` and `!=` [18], with one comparison at a time
 - `+` between two texts, which joins them
 - `and`, `or` and `not`
 - calls, items as in `q[i]`, parts of a text as in `t[i:j]`, `q.append(x)`, `len`, `ord` and `chr`
