@@ -36,7 +36,7 @@ cargo build --release --target wasm32-unknown-unknown --lib
 python tests/page.py
 ```
 
-About 180 KB, with the compiler inside, and no imports: it asks nothing of its host. A request goes in as text and what a
+About 215 KB, with the compiler inside, and no imports: it asks nothing of its host. A request goes in as text and what a
 terminal would show comes out as text ([`page.rs`](src/page.rs)). `tests/page.py` has Node run it and holds its answers
 against `sprigrun`.
 

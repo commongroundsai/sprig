@@ -63,6 +63,8 @@ def make(m, args, registers, rows):       # the Code object of these rows, each 
             if kind == "v":
                 if x[0] == "endpoint":
                     return later(m, "an endpoint as a constant")
+                if x[0] == "float":
+                    return later(m, "a float as a constant")
                 if not constant(x):
                     return refuse(m, "a constant that can change")
                 new.append(x)

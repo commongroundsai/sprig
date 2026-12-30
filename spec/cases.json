@@ -76,7 +76,18 @@
     {"source": "def f():\n    return chr(97)\n", "args": [], "sent": [], "value": "\"a\""},
     {"source": "def f():\n    return chr(127807)\n", "args": [], "sent": [], "value": "\"\\u{1f33f}\""},
     {"source": "def f():\n    return ord(chr(0))\n", "args": [], "sent": [], "value": "0"},
-    {"source": "def f():\n    return len('ab' + 'c' + chr(100))\n", "args": [], "sent": [], "value": "4"}
+    {"source": "def f():\n    return len('ab' + 'c' + chr(100))\n", "args": [], "sent": [], "value": "4"},
+    {"source": "def f():\n    return 7 / 2\n", "args": [], "sent": [], "value": "3.5"},
+    {"source": "def f():\n    return 6 / 3\n", "args": [], "sent": [], "value": "2.0"},
+    {"source": "def f():\n    return 1 / 3 + 1 / 3 + 1 / 3\n", "args": [], "sent": [], "value": "1.0"},
+    {"source": "def f():\n    return 1 / 10 + 2 / 10\n", "args": [], "sent": [], "value": "0.30000000000000004"},
+    {"source": "def f():\n    return -(0 / 1)\n", "args": [], "sent": [], "value": "-0.0"},
+    {"source": "def f():\n    return 1 / 2 < 1\n", "args": [], "sent": [], "value": "True"},
+    {"source": "def f():\n    return 4 / 2 == 2\n", "args": [], "sent": [], "value": "True"},
+    {"source": "def f():\n    return 2 * 3 / 4 - 1\n", "args": [], "sent": [], "value": "0.5"},
+    {"source": "def f():\n    return 1 / 3\n", "args": [], "sent": [], "value": "0.3333333333333333"},
+    {"source": "def f():\n    return 9007199254740992 / 1 + 1\n", "args": [], "sent": [], "value": "9007199254740992.0"},
+    {"source": "def f():\n    return 1 / 2 / 2 / 2 / 2 / 2 / 2 / 2 / 2 / 2 / 2 / 2 / 2 / 2 / 2 / 2 / 2 / 2\n", "args": [], "sent": [], "value": "7.62939453125e-06"}
   ],
   "not_yet": [
     {"source": "def f():\n    return 9223372036854775807 + 1\n", "args": []},
@@ -102,7 +113,6 @@
     {"source": "def f():\n    return 'a' 'b'\n", "args": []},
     {"source": "def f():\n    return '''a'''\n", "args": []},
     {"source": "def f():\n    return f'a'\n", "args": []},
-    {"source": "def f():\n    return 1 / 2\n", "args": []},
     {"source": "def f():\n    return 2 ** 3\n", "args": []},
     {"source": "def f():\n    return 1 < 2 < 3\n", "args": []},
     {"source": "def f():\n    return 1 if True else 2\n", "args": []},
@@ -138,6 +148,14 @@
     {"source": "def f():\n    return 'a' + 1\n", "args": []},
     {"source": "def f():\n    return chr(55296)\n", "args": []},
     {"source": "def f():\n    return chr('a')\n", "args": []},
-    {"source": "def f():\n    return chr(True)\n", "args": []}
+    {"source": "def f():\n    return chr(True)\n", "args": []},
+    {"source": "def f():\n    return 1 / 2 // 1\n", "args": []},
+    {"source": "def f():\n    return 3 % (1 / 2)\n", "args": []},
+    {"source": "def f():\n    return 9007199254740993 / 1\n", "args": []},
+    {"source": "def f():\n    return 9007199254740993 + 1 / 2\n", "args": []},
+    {"source": "def f():\n    return True / 2\n", "args": []},
+    {"source": "def f():\n    return 'a' / 2\n", "args": []},
+    {"source": "def f():\n    return 1 / 2 == True\n", "args": []},
+    {"source": "def f():\n    return 1.5\n", "args": []}
   ]
 }

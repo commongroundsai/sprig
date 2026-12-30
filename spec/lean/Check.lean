@@ -2,7 +2,7 @@ import Lean.Data.Json
 import Seed
 
 /-! Runs cases made by `python/tests/make_cases.py` and compares each end with the Python runtime's.
-Codes are numbered, the used before the user; a value is null, true, a number, {"t": text}, {"c": number} or {"e": number},
+Codes are numbered, the used before the user; a value is null, true, a number, {"t": text}, {"f": the 64 bits of a float, as a number}, {"c": number} or {"e": number},
 the last an endpoint. A case is [Code, arguments, what was sent, how it ended, the value]. -/
 
 open Lean Seed
@@ -16,7 +16,8 @@ def value (codes : Array Code) (j : Json) : Except String Val :=
   | .num n => .ok (.int n.mantissa)
   | _ => match j.getObjVal? "t" with
     | .ok t => do .ok (.text (← t.getStr?).toList.toArray)
-    | .error _ => if let .ok e := j.getObjVal? "e" then do .ok (.endpoint (← e.getNat?)) else do
+    | .error _ => if let .ok e := j.getObjVal? "e" then do .ok (.endpoint (← e.getNat?)) else if let .ok f := j.getObjVal? "f" then do
+      .ok (.float (← f.getNat?).toUInt64) else do
       match codes[← (← j.getObjVal? "c").getNat?]? with
       | some c => .ok (.code c)
       | none => .error "no such Code"
@@ -32,6 +33,7 @@ partial def same : Val → Val → Bool
   | .none, .none => true
   | .bool a, .bool b => a == b
   | .int a, .int b => a == b
+  | .float a, .float b => a == b
   | .text a, .text b => a == b
   | .code a, .code b => sameCode a b
   | _, _ => false

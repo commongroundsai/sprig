@@ -1,5 +1,5 @@
 """Cases for spec/lean/Check.lean: Codes, arguments, and how the Python runtime ended. make_cases.py <seed> <how many> <file>"""
-import itertools, json, random, sys
+import itertools, json, random, struct, sys
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent.parent / "src")]
@@ -11,7 +11,8 @@ import sprigrun
 
 codes, number, cases = [], {}, []
 sent = []; ENDPOINTS = [Endpoint(lambda v, n=n: sent.append([n, v])) for n in range(2)]
-def value(v): return {"e": ENDPOINTS.index(v)} if type(v) is Endpoint else {"t": v} if type(v) is str else {"c": code(v)} if type(v) is Code else v
+def bits(f): return 0x7ff8000000000000 if f != f else struct.unpack("<Q", struct.pack("<d", f))[0]
+def value(v): return {"f": bits(v)} if type(v) is float else {"e": ENDPOINTS.index(v)} if type(v) is Endpoint else {"t": v} if type(v) is str else {"c": code(v)} if type(v) is Code else v
 def code(c):
     if c.address not in number:
         rows = [[value(x) for x in row] for row in c.rows]
@@ -24,7 +25,11 @@ def case(c, args, fuel=10**5):
     if not end[0].startswith("out of"): cases.append([code(c), [value(a) for a in args], [[n, value(v)] for n, v in sent], end[0], *map(value, end[1:])])
 
 def plain(r, made):
-    return r.choice([None, True, False, 0, 1, 2, 3, -1, -7, 10, 97, 55296, 1114111, 1114112, LIMIT, -LIMIT, LIMIT - 1, 2**40, "", "a", "xyz", "é\U0001f33f", "const", "return", "add", "nothing", r.randrange(-99, 99), *([r.choice(made)] * 3 if made else [])])
+    return r.choice([None, True, False, 0, 1, 2, 3, -1, -7, 10, 97, 2**53, 2**53 + 1, -2**53 - 1, 55296, 1114111, 1114112, LIMIT, -LIMIT, LIMIT - 1, 2**40, "", "a", "xyz", "é\U0001f33f", "const", "return", "add", "nothing", r.randrange(-99, 99), *([r.choice(made)] * 3 if made else [])])
+FLOATS = [0.5, -0.0, 0.0, 1.0, -2.5, 3.0, 2.0**53, 2.0**53 + 2, 1e308, -1e308, 5e-324, float("inf"), float("-inf"), float("nan"), 1 / 3]
+def given(r, made):
+    """An argument: as plain, and sometimes a float, which cannot be a constant yet."""
+    return r.choice(FLOATS) if r.random() < .2 else plain(r, made)
 def random_code(r, made):
     args = r.randrange(3); registers = args + r.randrange(1, 7); n = r.randrange(2, 14); rows = []
     ready = list(range(args)); some = lambda: r.choice(ready) if ready and r.random() < .93 else r.randrange(registers)
@@ -85,7 +90,7 @@ if __name__ == "__main__":
     for i in range(int(sys.argv[2])):
         c = builder(r) if i % 5 == 0 else random_code(r, made)
         if i % 5: made.append(c); made = made[-40:]
-        case(c, [r.choice(ENDPOINTS) if r.random() < .4 else plain(r, made) for _ in range(c.args if r.random() < .98 else r.randrange(4))])
+        case(c, [r.choice(ENDPOINTS) if r.random() < .4 else given(r, made) for _ in range(c.args if r.random() < .98 else r.randrange(4))])
     for _ in range(int(sys.argv[2]) // 40):
         text = Maker(r).program()
         case(compile(text), [r.randrange(-3, 9), r.randrange(-3, 9)]); case(compile(talking(r, text)), [r.randrange(-3, 9), r.randrange(-3, 9), ENDPOINTS[0]])

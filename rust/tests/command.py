@@ -14,7 +14,9 @@ def both(*words):
 folder = Path(tempfile.mkdtemp()); n = bad = 0
 def file(name, text): (folder / name).write_text(text, encoding="utf-8"); return str(folder / name)
 examples = ROOT / "python" / "examples"
-cases = [(str(examples / "hello.sprig"), "you"), (str(examples / "hello.sprig"),), (str(examples / "claims.sprig"), "7"), ("eval", "2 * (3 + 4)"), ("eval", "'a' + chr(233)"), ("eval", "1 // 0"), ("eval", "1 +"),
+cases = [("eval", "7 / 2"), ("eval", "1 / 10 + 2 / 10"), ("eval", "1 / 3 * 30000000000000000"), ("eval", "-(0 / 1)"), ("eval", "1 / 2 / 1024 / 1024"), ("eval", "1 / 0"), ("eval", "9007199254740993 / 1"), ("eval", "1 / 2 // 1"),
+         (file("mean.sprig", "def mean(print, a, b):\n    print((a + b) / 2)\n    return a / b\n"), "3", "4"),
+         (str(examples / "hello.sprig"), "you"), (str(examples / "hello.sprig"),), (str(examples / "claims.sprig"), "7"), ("eval", "2 * (3 + 4)"), ("eval", "'a' + chr(233)"), ("eval", "1 // 0"), ("eval", "1 +"),
          ("compile", str(examples / "hello.sprig")), ("--fuel", "50", file("loop.sprig", "def f():\n    while True:\n        pass\n")), ("--space", "20", file("deep.sprig", "def f(n):\n    return f(n + 1) + 1\n"), "0"),
          (file("for.sprig", "def f(n):\n    for i in n:\n        pass\n"), "1"), (file("say.sprig", "def f(print, a, b):\n    print(a)\n    print(b)\n    print('\u202e hidden \x07')\n    return [a] == 1\n"), "12", "-007"),
          (file("fib.sprig", "def fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n"), "20"), (file("assert.sprig", "def f(a):\n    assert a < 3, 'too big'\n    return a\n"), "5"),
