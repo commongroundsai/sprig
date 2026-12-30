@@ -8,6 +8,8 @@ pub enum Value {
     Bool(bool),
     /// Never `i64::MIN`: integers go from -(2^63 - 1) to 2^63 - 1.
     Int(i64),
+    /// By IEEE 754.
+    Float(f64),
     /// A text is its characters, since that is how it is counted.
     Text(Rc<Vec<char>>),
     /// The number of its place in the store.
@@ -99,9 +101,32 @@ impl<'a> Machine<'a> {
     }
 }
 
-/// None, True, False, an integer or a text.
+/// None, True, False, an integer, a float or a text.
 pub fn plain(v: &Value) -> bool {
-    matches!(v, Value::None | Value::Bool(_) | Value::Int(_) | Value::Text(_))
+    matches!(v, Value::None | Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::Text(_))
+}
+
+/// Up to here, every integer is exactly a float.
+const EXACT: i64 = 9007199254740992;
+
+/// Two numbers, as floats. `None`, and the run ends, if they are not.
+fn floats(m: &mut Machine, a: &Value, b: &Value) -> Option<(f64, f64)> {
+    let mut found = [0.0; 2];
+    for (at, v) in [a, b].into_iter().enumerate() {
+        found[at] = match v {
+            Value::Float(f) => *f,
+            Value::Int(i) if -EXACT <= *i && *i <= EXACT => *i as f64,
+            Value::Int(_) => {
+                m.stop(End::NotYet, "an integer past 2^53 with a float");
+                return None;
+            }
+            _ => {
+                m.stop(End::NotYet, "arithmetic on something that is not a number");
+                return None;
+            }
+        };
+    }
+    Some((found[0], found[1]))
 }
 
 /// What can never change.
@@ -151,7 +176,12 @@ fn equal(m: &mut Machine, a: &Value, b: &Value) -> Value {
         return m.stop(End::NotYet, "comparing these");
     }
     match (a, b) {
-        (Value::Int(_), Value::Bool(_)) | (Value::Bool(_), Value::Int(_)) => m.stop(End::NotYet, "comparing these"),
+        (Value::Int(_), Value::Float(_)) | (Value::Float(_), Value::Int(_)) => match floats(m, a, b) {
+            Some((x, y)) => Value::Bool(x == y),
+            None => Value::None,
+        },
+        (Value::Float(x), Value::Float(y)) => Value::Bool(x == y),
+        (Value::Int(_) | Value::Float(_), Value::Bool(_)) | (Value::Bool(_), Value::Int(_) | Value::Float(_)) => m.stop(End::NotYet, "comparing these"),
         (Value::None, Value::None) => Value::Bool(true),
         (Value::Bool(x), Value::Bool(y)) => Value::Bool(x == y),
         (Value::Int(x), Value::Int(y)) => Value::Bool(x == y),
@@ -165,6 +195,7 @@ pub enum Prim {
     Add,
     Sub,
     Mul,
+    Truediv,
     Floordiv,
     Mod,
     Neg,
@@ -183,10 +214,11 @@ pub enum Prim {
     Fail,
 }
 
-const NAMES: [(&str, Prim); 19] = [
+const NAMES: [(&str, Prim); 20] = [
     ("add", Prim::Add),
     ("sub", Prim::Sub),
     ("mul", Prim::Mul),
+    ("truediv", Prim::Truediv),
     ("floordiv", Prim::Floordiv),
     ("mod", Prim::Mod),
     ("neg", Prim::Neg),
@@ -275,10 +307,25 @@ pub fn apply(m: &mut Machine, p: Prim, x: &[Value]) -> Value {
             return Value::Text(Rc::new(joined));
         }
     }
+    if p == Prim::Truediv || p.whole() && (matches!(x[0], Value::Float(_)) || matches!(x[1], Value::Float(_))) {
+        if p == Prim::Floordiv || p == Prim::Mod {
+            return m.stop(End::NotYet, "// and % on floats");
+        }
+        let Some((a, b)) = floats(m, &x[0], &x[1]) else { return Value::None };
+        return match p {
+            Prim::Add => Value::Float(a + b),
+            Prim::Sub => Value::Float(a - b),
+            Prim::Mul => Value::Float(a * b),
+            Prim::Lt => Value::Bool(a < b),
+            Prim::Le => Value::Bool(a <= b),
+            _ if b == 0.0 => m.stop(End::Error, "division by zero"),
+            _ => Value::Float(a / b),
+        };
+    }
     if p.whole() {
         let (a, b) = match (&x[0], &x[1]) {
             (Value::Int(a), Value::Int(b)) => (*a, *b),
-            _ => return m.stop(End::NotYet, "arithmetic on something that is not an integer"),
+            _ => return m.stop(End::NotYet, "arithmetic on something that is not a number"),
         };
         return match p {
             Prim::Add => fit(m, a.checked_add(b)),
@@ -299,8 +346,9 @@ pub fn apply(m: &mut Machine, p: Prim, x: &[Value]) -> Value {
     }
     match p {
         Prim::Neg => match &x[0] {
+            Value::Float(a) => Value::Float(-a),
             Value::Int(a) => Value::Int(-a),
-            _ => m.stop(End::NotYet, "arithmetic on something that is not an integer"),
+            _ => m.stop(End::NotYet, "arithmetic on something that is not a number"),
         },
         Prim::Eq => equal(m, &x[0], &x[1]),
         Prim::Len => match length(m, &x[0]) {

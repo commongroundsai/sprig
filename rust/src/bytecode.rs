@@ -89,6 +89,9 @@ pub fn make(m: &mut Machine, args: &Value, registers: &Value, rows: &[Vec<Value>
                     if let Value::Endpoint(_) = x {
                         return later(m, "an endpoint as a constant");
                     }
+                    if let Value::Float(_) = x {
+                        return later(m, "a float as a constant");
+                    }
                     if !constant(x) {
                         return refuse(m, "a constant that can change");
                     }
@@ -167,6 +170,7 @@ pub fn written(v: &Value) -> String {
         Value::Bool(true) => "True".to_string(),
         Value::Bool(false) => "False".to_string(),
         Value::Int(n) => format!("int {}", n),
+        Value::Float(f) => format!("float {:016x}", if f.is_nan() { 0x7ff8000000000000 } else { f.to_bits() }),
         Value::Text(t) => format!("text {}", quote(t)),
         Value::Code(c) => format!("code {}", c.address()),
         Value::Endpoint(n) => format!("endpoint {}", n),
@@ -396,6 +400,27 @@ pub fn read(m: &mut Machine, source: &str, known: &[Rc<Code>]) -> Option<Rc<Code
         return refuse(m, "it is not written in the one way");
     }
     Some(code)
+}
+
+/// A Code object with every Code object it uses, each once, the used before the user.
+pub fn write_bundle(code: &Rc<Code>) -> String {
+    fn gather(code: &Rc<Code>, seen: &mut Vec<String>, texts: &mut Vec<String>) {
+        if seen.iter().any(|a| a == code.address()) {
+            return;
+        }
+        for row in &code.rows {
+            if let Row::Const(_, Value::Code(inside)) = row {
+                gather(inside, seen, texts);
+            }
+        }
+        if !seen.iter().any(|a| a == code.address()) {
+            seen.push(code.address().to_string());
+            texts.push(write(code));
+        }
+    }
+    let (mut seen, mut texts) = (Vec::new(), Vec::new());
+    gather(code, &mut seen, &mut texts);
+    texts.join("\n")
 }
 
 /// A file of several Code objects, each after the ones it uses, with a blank line between. The last is the program.

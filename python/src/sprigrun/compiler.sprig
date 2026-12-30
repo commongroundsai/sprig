@@ -92,7 +92,7 @@ def scan_line(source, at, tokens):
                 fail("Sprig has no tabs; indent by four spaces", start)
             elif hidden(code):
                 fail("a hidden character", start)
-            elif not has("()[]:,.+-*%<>=", source[start]):
+            elif not has("()[]:,.+-*/%<>=", source[start]):
                 fail("Sprig has no", source[start], "yet", start)
             if at < len(source) and source[at] == "=" and has("+-*/%", source[start]):
                 fail("Sprig has no", source[start:at + 1], "yet; write it out, as in x = x + 1", start)
@@ -200,7 +200,7 @@ def binding(state):                       # how tightly the operator here binds,
         return 4
     if token[1] == "+" or token[1] == "-":
         return 5
-    if token[1] == "*" or token[1] == "//" or token[1] == "%":
+    if token[1] == "*" or token[1] == "/" or token[1] == "//" or token[1] == "%":
         return 6
     return 0
 
@@ -220,6 +220,8 @@ def operate(state, sign, left, right, register):
         add(state, ["do", register, "sub", left, right])
     elif sign == "*":
         add(state, ["do", register, "mul", left, right])
+    elif sign == "/":
+        add(state, ["do", register, "truediv", left, right])
     elif sign == "//":
         add(state, ["do", register, "floordiv", left, right])
     elif sign == "%":
