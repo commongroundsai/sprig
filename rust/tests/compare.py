@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path[:0] = [str(ROOT / "python" / "tests"), str(ROOT / "python" / "src"), str(ROOT / "python" / "tools")]
-from make_cases import random_code, builder, plain, talking
+from make_cases import random_code, builder, plain, given, bits, talking
 from programs import Maker
 from sprigrun import runtime
 from sprigrun.runtime import Code, Endpoint, Stop, quote, read, write, write_bundle
@@ -14,7 +14,7 @@ from build import in_python
 compile = in_python()["compile"]
 
 def written(v):
-    return "None" if v is None else str(v) if type(v) is bool else f"int {v}" if type(v) is int else f"text {quote(v)}" if type(v) is str else f"code {v.address}"
+    return "None" if v is None else str(v) if type(v) is bool else f"int {v}" if type(v) is int else f"float {bits(v):016x}" if type(v) is float else f"text {quote(v)}" if type(v) is str else f"code {v.address}"
 
 def why(stop):
     return "fail " + " ".join(map(written, stop.why)) if type(stop.why) is tuple else stop.why or ""
@@ -54,6 +54,7 @@ def a_text(text, known):
     except Stop as stop: want.append(f"{stop.kind}\t{why(stop)}")
     seen["texts"] = seen.get("texts", 0) + 1
 
+SUMS = [compile(f"def f(a, b):\n    return {e}\n") for e in ("a + b", "a - b", "a * b", "a / b", "a < b", "a <= b", "a == b", "-a", "a / b * b - a", "(a + b) / (a - b)", "a // b", "a % b")]
 r = random.Random(int(sys.argv[1])); n = int(sys.argv[2]); way = Endpoint(print); made = []
 budget = lambda: (r.choice([10**5, 10**5, r.randrange(1, 80)]), r.choice([10**6, 10**6, r.randrange(1, 50)]))
 cases = json.load(open(ROOT / "spec" / "cases.json"))
@@ -63,7 +64,7 @@ for case in cases["promised"] + cases["not_yet"]:
 PIECES = ["", " ", "  ", "0", "1", "9", "r", "-", "L", ":", '"', "\\", "u{", "}", "\n", "x", "\u00e9", "const", "do", "int ", "text ", "code ", "None", "99999999999999999999", "\\u{d800}", "\\u{61}", "\\u{110000}", "args", "add", "float 1.5"]
 for i in range(n):
     c = random_code(r, made) if r.random() < .8 else builder(r); made.append(c); made[:] = made[-30:]
-    a_run(c, [way if r.random() < .3 else plain(r, made) for _ in range(c.args if r.random() < .97 else r.randrange(4))], *budget())
+    a_run(c, [way if r.random() < .3 else given(r, made) for _ in range(c.args if r.random() < .97 else r.randrange(4))], *budget())
     if i % 4 == 0:
         inside = [row[2] for row in c.rows if row[0] == "const" and type(row[2]) is Code]; codes(*inside); text = write(c); a_text(text, inside)
         for _ in range(3):
@@ -74,6 +75,10 @@ for i in range(n // 20):
 from sprigrun.sprig import compiler
 source = (ROOT / "python" / "src" / "sprigrun" / "compiler.sprig").read_text()
 a_run(compiler(), [source, False], 10**9, 10**8)        # the compiler compiling itself
+for _ in range(n // 4):                                  # arithmetic on numbers of every kind, floats among them
+    f = lambda: r.choice([r.random() * 10.0 ** r.randrange(-320, 308), float(r.randrange(-9, 9)), -0.0, float("inf"), float("nan"), 2.0 ** r.randrange(-1074, 1024)]) * r.choice([1, -1])
+    x = [r.choice([f(), f(), r.randrange(-99, 99), r.choice([2**53, 2**53 + 1, -2**53, "a", True, None])]) for _ in range(2)]
+    a_run(SUMS[r.randrange(len(SUMS))], x, 10**4, 10**4)
 with tempfile.NamedTemporaryFile("w", suffix=".cases", delete=False, encoding="utf-8", newline="") as f: f.write("".join(out))
 t = time.time(); got = subprocess.run([str(ROOT / "rust" / "target" / "release" / "check"), f.name], capture_output=True, text=True, encoding="utf-8")
 if got.returncode: print(got.stderr[-600:]); raise SystemExit(1)

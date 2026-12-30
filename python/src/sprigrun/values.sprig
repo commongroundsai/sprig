@@ -1,6 +1,6 @@
 # Storage and values: what a value is, where lists live, and what each primitive does.
 #
-# A value is [kind, what it holds]. The kinds are none, bool, int, text, list, code and endpoint, and empty for a
+# A value is [kind, what it holds]. The kinds are none, bool, int, float, text, list, code and endpoint, and empty for a
 # register with nothing in it yet. A list holds the number of its place in the store, so that two names for one
 # list see the same items.
 #
@@ -22,8 +22,8 @@ def stop(m, kind, why):                   # the run ends here. Only the first en
         m[1] = why
     return ["none", 0]
 
-def plain(v):                             # None, True, False, an integer or a text
-    return v[0] == "none" or v[0] == "bool" or v[0] == "int" or v[0] == "text"
+def plain(v):                             # None, True, False, an integer, a float or a text
+    return v[0] == "none" or v[0] == "bool" or v[0] == "int" or v[0] == "float" or v[0] == "text"
 
 def constant(v):                          # what can never change
     return plain(v) or v[0] == "code"
@@ -50,6 +50,28 @@ def mul(m, x, y):
         return past(m)
     return ["int", x * y]
 
+def exact():                              # up to here, every integer is exactly a float
+    return 9007199254740992
+
+def floats(m, a, b):                      # two numbers, as floats. [] and the run ends if they are not
+    found = []
+    pair = [a, b]
+    at = 0
+    while at < 2:
+        v = pair[at]
+        if v[0] == "float":
+            found.append(v[1])
+        elif v[0] != "int":
+            stop(m, "not yet", ["arithmetic on something that is not a number"])
+            return []
+        elif v[1] < -exact() or exact() < v[1]:
+            stop(m, "not yet", ["an integer past 2^53 with a float"])
+            return []
+        else:
+            found.append(v[1] / 1)
+        at = at + 1
+    return found
+
 def length(m, v):                         # of a text or a list. -1, and the run ends, for anything else
     if v[0] == "text":
         return len(v[1])
@@ -71,7 +93,12 @@ def equal(m, a, b):
     if not plain(a) or not plain(b):
         return stop(m, "not yet", ["comparing these"])
     if a[0] != b[0]:
-        if (a[0] == "int" and b[0] == "bool") or (a[0] == "bool" and b[0] == "int"):
+        if (a[0] == "int" or a[0] == "float") and (b[0] == "int" or b[0] == "float"):
+            f = floats(m, a, b)
+            if m[0] != "":
+                return ["none", 0]
+            return ["bool", f[0] == f[1]]
+        if (a[0] == "int" or a[0] == "float") and b[0] == "bool" or a[0] == "bool" and (b[0] == "int" or b[0] == "float"):
             return stop(m, "not yet", ["comparing these"])
         return ["bool", False]
     if a[0] == "none":
@@ -83,7 +110,7 @@ def arity(name):                          # how many operands. -1: any number. -
         return 1
     if name == "add" or name == "sub" or name == "mul" or name == "floordiv" or name == "mod" or name == "lt" or name == "le":
         return 2
-    if name == "eq" or name == "getitem" or name == "append":
+    if name == "eq" or name == "getitem" or name == "append" or name == "truediv":
         return 2
     if name == "setitem" or name == "slice" or name == "code.new":
         return 3
@@ -133,9 +160,28 @@ def extra(m, name, x):                    # [fuel, space] for what a primitive c
 def apply(m, name, x):                    # what a primitive gives for these operands. code.new is with the bytecode
     if name == "add" and x[0][0] == "text" and x[1][0] == "text":
         return ["text", x[0][1] + x[1][1]]
+    if name == "truediv" or whole(name) and (x[0][0] == "float" or x[1][0] == "float"):
+        if name == "floordiv" or name == "mod":
+            return stop(m, "not yet", ["// and % on floats"])
+        f = floats(m, x[0], x[1])
+        if m[0] != "":
+            return ["none", 0]
+        if name == "add":
+            return ["float", f[0] + f[1]]
+        if name == "sub":
+            return ["float", f[0] - f[1]]
+        if name == "mul":
+            return ["float", f[0] * f[1]]
+        if name == "lt":
+            return ["bool", f[0] < f[1]]
+        if name == "le":
+            return ["bool", f[0] <= f[1]]
+        if f[1] == 0:
+            return stop(m, "error", ["division by zero"])
+        return ["float", f[0] / f[1]]
     if whole(name):
         if x[0][0] != "int" or x[1][0] != "int":
-            return stop(m, "not yet", ["arithmetic on something that is not an integer"])
+            return stop(m, "not yet", ["arithmetic on something that is not a number"])
         a = x[0][1]
         b = x[1][1]
         if name == "add":
@@ -154,8 +200,10 @@ def apply(m, name, x):                    # what a primitive gives for these ope
             return ["int", a // b]
         return ["int", a % b]
     if name == "neg":
+        if x[0][0] == "float":
+            return ["float", -x[0][1]]
         if x[0][0] != "int":
-            return stop(m, "not yet", ["arithmetic on something that is not an integer"])
+            return stop(m, "not yet", ["arithmetic on something that is not a number"])
         return ["int", -x[0][1]]
     if name == "eq":
         return equal(m, x[0], x[1])

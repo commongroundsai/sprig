@@ -32,6 +32,7 @@ fn argument(line: &str, known: &[Rc<Code>]) -> Value {
             Number::Is(n) => Value::Int(n),
             _ => panic!("an argument that is not a number: {}", line),
         },
+        "float" => Value::Float(f64::from_bits(u64::from_str_radix(rest, 16).expect("the bits of a float"))),
         "text" => Value::Text(Rc::new(unquote(&word).expect("a text"))),
         "endpoint" => Value::Endpoint(rest.parse().expect("a number")),
         _ => Value::Code(known.iter().find(|c| c.address() == rest).expect("a known Code object").clone()),

@@ -12,7 +12,7 @@ LIMIT = 2**63 - 1
 HEADER = "sprig code 1"
 PARTS = ("values", "bytecode", "execution")
 CONFIG = [4, 1, 1, 1, 64]       # what things cost: a call or a list, an instruction, an item, a register; and how many characters of a text for 1
-PRIMITIVES = ("add", "sub", "mul", "floordiv", "mod", "neg", "eq", "lt", "le", "len", "getitem", "slice", "ord", "chr",
+PRIMITIVES = ("add", "sub", "mul", "truediv", "floordiv", "mod", "neg", "eq", "lt", "le", "len", "getitem", "slice", "ord", "chr",
               "list.new", "append", "setitem", "code.new", "fail")
 
 DEFINITION = "".join(files(__package__).joinpath(part + ".sprig").read_text(encoding="utf-8") for part in PARTS)
@@ -60,6 +60,7 @@ def tag(v, ways=None, store=None):
     if type(v) is bool: return ["bool", v]
     if type(v) is int: return ["int", v] if abs(v) <= LIMIT else not_yet("an integer past 64 bits")
     if type(v) is str: return ["text", v]
+    if type(v) is float: return ["float", v]
     if type(v) is Code: return ["code", v.inner]
     if type(v) is Endpoint:
         if ways is not None: ways.append(v.send)
