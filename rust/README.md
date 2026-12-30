@@ -22,7 +22,7 @@ Where the two differ, this one is wrong.
 
 ```sh
 target/release/sprig ../python/examples/hello.sprig you
-target/release/sprig eval "2 * (3 + 4)"
+target/release/sprig -e "2 * (3 + 4)"
 target/release/sprig compile ../python/examples/hello.sprig
 ```
 

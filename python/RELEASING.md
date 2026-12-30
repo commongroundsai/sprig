@@ -27,7 +27,7 @@ already exists. A pending publisher does **not** reserve the name.
    run **Publish Python package** on `main` to authorize that release. There is no
    API token to add to the repository. The publishing job alone gets OIDC access.
 
-The initial candidate is `0.1.0a1`. The workflow tests and builds from the selected
+The first release was `0.1.0a1`, on 29 December 2026. The version in `pyproject.toml` is the next one to publish. The workflow tests and builds from the selected
 main commit, checks metadata, installs the built wheel in a fresh environment,
 and runs its tests including the bundled loopback test server, then uploads that
 same artifact. No access to the hosting repository is needed. The first successful

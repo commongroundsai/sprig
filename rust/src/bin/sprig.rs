@@ -1,5 +1,5 @@
 //! `sprig FILE [arguments]` runs a program: Sprig source, or the text of a Code object.
-//! `sprig compile FILE` writes its Code objects, and `sprig eval EXPRESSION` works out one expression.
+//! `sprig compile FILE` writes its Code objects, and `sprig -e EXPRESSION` works out one expression.
 use sprig_runtime::bytecode::write_bundle;
 use sprig_runtime::host::{compile, load, run_program};
 use std::io::Write;
@@ -13,9 +13,18 @@ fn main() {
         words.drain(..2);
     }
     let Some(first) = words.first().cloned() else {
-        eprintln!("usage: sprig [--fuel N] [--space N] FILE [arguments]\n       sprig compile FILE\n       sprig eval EXPRESSION");
+        eprintln!("usage: sprig [--fuel N] [--space N] FILE [arguments]\n       sprig compile FILE\n       sprig -e EXPRESSION");
         std::process::exit(2);
     };
+    if first == "-e" || first == "--eval" {
+        if words.len() != 2 {
+            eprintln!("sprig: -e takes one expression, in quotes");
+            std::process::exit(2);
+        }
+    } else if first == "eval" && words.len() == 2 && !std::path::Path::new("eval").exists() {
+        eprintln!("sprig: the word eval has become -e"); // it was a command in 0.1.0a1
+        std::process::exit(2);
+    }
     let file = |path: &str| std::fs::read_to_string(path).map_err(|_| "file or connection operation failed (output files must be new)".to_string());
     let stdout = std::io::stdout();
     let mut print = |message: &str| {
@@ -23,7 +32,7 @@ fn main() {
     };
     let done = match (first.as_str(), words.len()) {
         ("compile", 2) => file(&words[1]).and_then(|source| load(&source)).map(|code| Some(write_bundle(&code).trim_end_matches('\n').to_string())),
-        ("eval", 2) => compile(&words[1], true).and_then(|code| run_program(code, &[], fuel, space, &mut print)),
+        ("-e", 2) | ("--eval", 2) => compile(&words[1], true).and_then(|code| run_program(code, &[], fuel, space, &mut print)),
         _ => file(&first).and_then(|source| load(&source)).and_then(|code| run_program(code, &words[1..], fuel, space, &mut print)),
     };
     match done {

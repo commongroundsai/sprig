@@ -1,4 +1,5 @@
 import argparse
+import os
 import sys
 
 from . import SprigError, __version__
@@ -8,7 +9,7 @@ from .source import DEFAULT_ORIGIN, address, fetch, read_local, source_text, ver
 from .sprig import Refused, load, show, stdio
 
 
-COMMANDS = ("eval", "run", "compile", "fetch", "run-ref", "hash", "verify")
+COMMANDS = ("run", "compile", "fetch", "run-ref", "hash", "verify")
 
 
 def runs(command):
@@ -33,11 +34,9 @@ def program(text, args):
 
 
 def parser():
-    root = argparse.ArgumentParser(usage="sprigrun FILE [arguments]\n       sprigrun --fuzz FILE\n       sprigrun COMMAND ...", description="The seed of Sprig: a small language, its compiler written in itself, and verified sources. With a file, runs it.")
+    root = argparse.ArgumentParser(usage="sprigrun FILE [arguments]\n       sprigrun -e EXPRESSION\n       sprigrun --fuzz FILE\n       sprigrun COMMAND ...", description="The seed of Sprig: a small language, its compiler written in itself, and verified sources. With a file, runs it.")
     root.add_argument("--version", action="version", version="sprigrun " + __version__)
     commands = root.add_subparsers(dest="command", required=True)
-    expr = commands.add_parser("eval", help="work out one expression")
-    expr.add_argument("expression")
     local = commands.add_parser("run", help="run a program: Sprig source, or a Code object")
     local.add_argument("file")
     local.add_argument("--fuzz", action="store_true", help="try every function in the file on many inputs, looking for one that makes it fail")
@@ -64,12 +63,23 @@ def parser():
 
 def main(argv=None):
     words = list(sys.argv[1:] if argv is None else argv)
-    if words and words[0] not in COMMANDS and words[0] not in ("-h", "--help", "--version"):
-        words.insert(0, "run")
-    args = parser().parse_args(words)
+    expression = args = None
+    if words and words[0] in ("-e", "--eval"):
+        # `sprigrun -e EXPRESSION` works out one expression, as `python -c` and `node -e` do.
+        if len(words) != 2:
+            print("sprigrun: -e takes one expression, in quotes", file=sys.stderr)
+            return 2
+        expression = words[1]
+    elif len(words) == 2 and words[0] == "eval" and not os.path.exists("eval"):
+        print("sprigrun: the word eval has become -e", file=sys.stderr)        # it was a command in 0.1.0a1
+        return 2
+    else:
+        if words and words[0] not in COMMANDS and words[0] not in ("-h", "--help", "--version"):
+            words.insert(0, "run")
+        args = parser().parse_args(words)
     try:
-        if args.command == "eval":
-            print(show(run(load(args.expression, single=True))))
+        if expression is not None:
+            print(show(run(load(expression, single=True))))
         elif args.command == "run" and args.fuzz:
             return 0 if fuzz(source_text(read_local(args.file)), args.tries, args.seed) else 1
         elif args.command == "run":

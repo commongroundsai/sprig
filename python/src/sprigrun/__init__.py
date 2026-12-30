@@ -1,6 +1,6 @@
 """The seed of Sprig."""
 
-__version__ = "0.1.0a1"
+__version__ = "0.1.0a2"
 
 
 class SprigError(Exception):

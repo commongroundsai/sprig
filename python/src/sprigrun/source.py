@@ -108,7 +108,8 @@ def _get(url: str, limit: int) -> bytes:
         error.close()
         raise SprigError(f"source server returned HTTP {error.code}; use a fixed, available reference") from None
     except (URLError, OSError, ValueError, HTTPException):
-        raise SprigError("could not fetch source (check origin, TLS and connection)") from None
+        server = "/".join(url.split("/", 3)[:3])                     # scheme://host:port, and no more
+        raise SprigError(f"could not fetch source from {server} (check --origin, TLS and connection)") from None
     if len(data) > limit:
         raise SprigError("response exceeds its byte limit")
     return data
