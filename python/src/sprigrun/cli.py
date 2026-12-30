@@ -5,17 +5,20 @@ import sys
 from . import SprigError, __version__
 from .fuzz import fuzz
 from .runtime import Stop, run, write_bundle
-from .source import DEFAULT_ORIGIN, address, fetch, read_local, source_text, verify
+from .source import DEFAULT_ORIGIN, address, fetch, is_reference, read_local, source_text, verify
 from .sprig import Refused, load, show, stdio
 
 
-COMMANDS = ("run", "compile", "fetch", "run-ref", "hash", "verify")
-
-
-def runs(command):
-    command.add_argument("arguments", nargs="*", help="given to the program, after print if it takes one more; decimal integers are integers, the rest is text")
-    command.add_argument("--fuel", type=int, default=10**8, help="how much it may do (default: %(default)s)")
-    command.add_argument("--space", type=int, default=10**7, help="how many values it may hold (default: %(default)s)")
+# These were commands in 0.1.0a1. Each has become a flag, or is no longer needed.
+WAS = {"eval": "-e", "compile": "--compile", "fetch": "--fetch", "hash": "--hash", "verify": "--verify"}
+USAGE = """sprigrun FILE [arguments]           run a program: Sprig source, or a Code object
+       sprigrun REFERENCE [arguments]      fetch a program from a server, check it, and run it
+       sprigrun -e EXPRESSION              work out one expression
+       sprigrun --fuzz FILE                try every function on many inputs
+       sprigrun --compile FILE             write the Code object of a source
+       sprigrun --hash FILE                print the address of a source: its hash and length
+       sprigrun --verify ADDRESS FILE      check a file against an address
+       sprigrun --fetch REFERENCE -o FILE  fetch and check a source, and save it without running it"""
 
 
 def given(word):
@@ -34,30 +37,22 @@ def program(text, args):
 
 
 def parser():
-    root = argparse.ArgumentParser(usage="sprigrun FILE [arguments]\n       sprigrun -e EXPRESSION\n       sprigrun --fuzz FILE\n       sprigrun COMMAND ...", description="The seed of Sprig: a small language, its compiler written in itself, and verified sources. With a file, runs it.")
+    root = argparse.ArgumentParser(usage=USAGE, description="The seed of Sprig: a small language, its compiler written in itself, and the runtime that runs it. A REFERENCE is a URL, an address (a hash, _, and a length), or a path under /sea/, /grove/ or /plot/; anything else is a file here.")
     root.add_argument("--version", action="version", version="sprigrun " + __version__)
-    commands = root.add_subparsers(dest="command", required=True)
-    local = commands.add_parser("run", help="run a program: Sprig source, or a Code object")
-    local.add_argument("file")
-    local.add_argument("--fuzz", action="store_true", help="try every function in the file on many inputs, looking for one that makes it fail")
-    local.add_argument("--tries", type=int, default=1000, help="with --fuzz, how often each function has to hold (default: %(default)s)")
-    local.add_argument("--seed", type=int, default=0, help="with --fuzz, for other inputs")
-    code = commands.add_parser("compile", help="write the Code object of a Sprig source to standard output")
-    code.add_argument("file")
-    for name, help_text in (("fetch", "fetch and verify remote source"), ("run-ref", "fetch, verify, and run a remote source")):
-        remote = commands.add_parser(name, help=help_text)
-        remote.add_argument("reference", help="hash_length, fixed publication path, or full URL")
-        remote.add_argument("--origin", default=DEFAULT_ORIGIN, help="server origin (default: %(default)s)")
-        if name == "fetch":
-            remote.add_argument("-o", "--output", required=True, help="new file to create; never overwrites")
-        if name == "run-ref":
-            runs(remote)
-    runs(local)
-    digest = commands.add_parser("hash", help="print the exact UTF-8 source's hash_length")
-    digest.add_argument("file")
-    check = commands.add_parser("verify", help="verify a file's exact hash and byte length")
-    check.add_argument("address")
-    check.add_argument("file")
+    root.add_argument("target", metavar="FILE or REFERENCE")
+    root.add_argument("arguments", nargs="*", help="given to the program, after print if it takes one more; decimal integers are integers, the rest is text")
+    one = root.add_mutually_exclusive_group()
+    one.add_argument("--fuzz", action="store_true", help="try every function in the file on many inputs, looking for one that makes it fail")
+    one.add_argument("--compile", action="store_true", help="write the Code object of a Sprig source to standard output")
+    one.add_argument("--hash", action="store_true", help="print the exact UTF-8 source's hash_length")
+    one.add_argument("--verify", action="store_true", help="verify a file's exact hash and byte length")
+    one.add_argument("--fetch", action="store_true", help="fetch and verify remote source, without running it")
+    root.add_argument("-o", "--output", help="with --fetch, the new file to create; never overwrites")
+    root.add_argument("--origin", default=DEFAULT_ORIGIN, help="the server asked for a reference that is not a URL (default: %(default)s)")
+    root.add_argument("--tries", type=int, default=1000, help="with --fuzz, how often each function has to hold (default: %(default)s)")
+    root.add_argument("--seed", type=int, default=0, help="with --fuzz, for other inputs")
+    root.add_argument("--fuel", type=int, default=10**8, help="how much it may do (default: %(default)s)")
+    root.add_argument("--space", type=int, default=10**7, help="how many values it may hold (default: %(default)s)")
     return root
 
 
@@ -70,35 +65,45 @@ def main(argv=None):
             print("sprigrun: -e takes one expression, in quotes", file=sys.stderr)
             return 2
         expression = words[1]
-    elif len(words) == 2 and words[0] == "eval" and not os.path.exists("eval"):
-        print("sprigrun: the word eval has become -e", file=sys.stderr)        # it was a command in 0.1.0a1
+    elif len(words) >= 2 and words[0] in WAS and not os.path.exists(words[0]):
+        print(f"sprigrun: the word {words[0]} has become {WAS[words[0]]}", file=sys.stderr)
+        return 2
+    elif len(words) >= 2 and words[0] in ("run", "run-ref") and not os.path.exists(words[0]):
+        print(f"sprigrun: the word {words[0]} is no longer needed: give the file or the reference itself", file=sys.stderr)
         return 2
     else:
-        if words and words[0] not in COMMANDS and words[0] not in ("-h", "--help", "--version"):
-            words.insert(0, "run")
         args = parser().parse_args(words)
     try:
         if expression is not None:
             print(show(run(load(expression, single=True))))
-        elif args.command == "run" and args.fuzz:
-            return 0 if fuzz(source_text(read_local(args.file)), args.tries, args.seed) else 1
-        elif args.command == "run":
-            program(source_text(read_local(args.file)), args)
-        elif args.command == "compile":
-            print(write_bundle(load(source_text(read_local(args.file)))), end="")
-        elif args.command == "hash":
-            print(address(read_local(args.file)))
-        elif args.command == "verify":
-            verify(args.address, read_local(args.file))
-            print(args.address)
-        else:
-            source = fetch(args.reference, args.origin)
+            return 0
+        extra = len(args.arguments)
+        if args.verify:
+            if extra != 1:
+                raise SprigError("--verify takes an address and a file")
+            verify(args.target, read_local(args.arguments[0]))
+            print(args.target)
+        elif (args.fuzz or args.compile or args.hash or args.fetch) and extra:
+            raise SprigError("that takes one name and no arguments")
+        elif args.fetch:
+            if not args.output:
+                raise SprigError("--fetch needs -o and the name of a new file")
+            source = fetch(args.target, args.origin)
             print("verified " + source.address, file=sys.stderr)
-            if args.command == "run-ref":
-                program(source_text(source.data), args)
-            else:
-                with open(args.output, "xb") as target:
-                    target.write(source.data)
+            with open(args.output, "xb") as target:
+                target.write(source.data)
+        elif args.fuzz:
+            return 0 if fuzz(source_text(read_local(args.target)), args.tries, args.seed) else 1
+        elif args.compile:
+            print(write_bundle(load(source_text(read_local(args.target)))), end="")
+        elif args.hash:
+            print(address(read_local(args.target)))
+        elif is_reference(args.target):
+            source = fetch(args.target, args.origin)
+            print("verified " + source.address, file=sys.stderr)
+            program(source_text(source.data), args)
+        else:
+            program(source_text(read_local(args.target)), args)
         return 0
     except Refused as error:
         print("sprigrun: not Sprig yet: " + str(error), file=sys.stderr)

@@ -23,7 +23,7 @@ Where the two differ, this one is wrong.
 ```sh
 target/release/sprig ../python/examples/hello.sprig you
 target/release/sprig -e "2 * (3 + 4)"
-target/release/sprig compile ../python/examples/hello.sprig
+target/release/sprig --compile ../python/examples/hello.sprig
 ```
 
 `tests/command.py` runs the same commands through `sprigrun` in Python, and the output has to be the same, to the wording of

@@ -69,7 +69,7 @@ class TestServerTests(unittest.TestCase):
                 self.assertTrue(origin.startswith("http://127.0.0.1:"), origin)
                 self.assertEqual(fetch("/grove/answer.0", origin).data, b"def answer():\n    return 6 * 7\n")
                 run = subprocess.run(
-                    [sys.executable, "-m", "sprigrun", "run-ref", "/grove/answer.0", "--origin", origin],
+                    [sys.executable, "-m", "sprigrun", "/grove/answer.0", "--origin", origin],
                     capture_output=True, text=True, timeout=10,
                 )
                 self.assertEqual(run.returncode, 0, run.stderr)

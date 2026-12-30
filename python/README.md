@@ -40,11 +40,10 @@ It serves a small program at `http://127.0.0.1:8789`, prints its hash address an
 publication name, and lists its paths at `/`. In another terminal:
 
 ```sh
-sprigrun run-ref /grove/hello.0 --origin http://127.0.0.1:8789
+sprigrun /grove/hello.0 --origin http://127.0.0.1:8789
 ```
 
-That prints `hello from a small server`. The `--origin` matters: without it, `run-ref` asks `https://sprig.run`, and not the server on your machine. You can also use the printed `hash_length`
-with `run-ref` or `fetch`. To serve your own source under a fixed name:
+That prints `hello from a small server`. The `--origin` matters: without it, `sprigrun` asks `https://sprig.run`, and not the server on your machine. You can also give the printed `hash_length` in place of the name, or use either with `--fetch`. To serve your own source under a fixed name:
 
 ```sh
 python -m sprigrun.testserver example.sprig --name /grove/example.0 --port 8790
@@ -73,35 +72,37 @@ a name cannot be reassigned to different bytes. The fixture's `routes` mapping
 also permits deliberate response overrides for testing corrupt hashes, excessive
 bodies, redirects and other client rejection paths.
 
-## Sources, names and servers
+## Files, references and servers
 
 ```sh
-sprigrun hash hello.sprig
-sprigrun verify HASH_LENGTH hello.sprig
-sprigrun fetch HASH_LENGTH --origin https://sprig.run -o downloaded.sprig
-sprigrun downloaded.sprig
-sprigrun run-ref HASH_LENGTH --origin https://sprig.run
-sprigrun run-ref /grove/hello.0 --origin https://sprig.run
-sprigrun run-ref https://another.example/plot/alice.0/fern.7
+sprigrun hello.sprig                                  # a file here
+sprigrun /grove/hello.0                               # a publication, by its name
+sprigrun HASH_LENGTH                                  # exact bytes, by their address
+sprigrun https://another.example/plot/alice.0/fern.7  # a full URL
+sprigrun --fetch /grove/hello.0 -o downloaded.sprig   # the same references, saved and not run
+sprigrun --hash hello.sprig
+sprigrun --verify HASH_LENGTH hello.sprig
 ```
+
+**The shape of the word decides, and never which files happen to exist.** A reference is a URL (`https://`, or `http://` on this machine), an address, or a path that begins `/sea/`, `/grove/` or `/plot/`. Anything else is a file here. So nothing is fetched from a network unless what you typed says so.
 
 `HASH_LENGTH` means 64 lowercase SHA-256 hex characters, `_`, then the exact
 decimal UTF-8 byte length. It is a placeholder in these commands, not a live
-example address. `--origin` defaults to `https://sprig.run`; availability depends
-on deployment and on the requested source having been published there.
-For a local native core, use `--origin http://127.0.0.1:8789`.
+example address. A reference that is not a URL is asked of `--origin`, which
+defaults to `https://sprig.run`; availability depends on deployment and on the
+requested source having been published there. For a server on this machine,
+use `--origin http://127.0.0.1:8789`.
 
-`run` always means a local file; `run-ref` always means remote source. A full URL
-selects its own origin. A fixed publication name returns exactly `/sea/HASH_LENGTH`
+A fixed publication name returns exactly `/sea/HASH_LENGTH`
 followed by a newline. The client then fetches those bytes from the same server,
 checks their hash and length, and reports the resolved address to stderr. It does
 not follow further names, redirects, or `?select=latest` yet. Pin the reported
 address if you want the same content next time. Names are trusted to the selected
 server; a matching hash establishes content integrity, not publisher identity.
 
-`fetch` verifies before opening its output file, never overwrites an existing
+`--fetch` verifies before opening its output file, never overwrites an existing
 file, and never runs the result. A disk error can leave an incomplete new file;
-remove it before retrying. `hash` and `verify` preserve line endings and any UTF-8
+remove it before retrying. `--hash` and `--verify` preserve line endings and any UTF-8
 BOM. Text is not normalized. Hashing/fetching accepts up to 256 KiB, matching the
 native core's source limit.
 

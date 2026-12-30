@@ -122,6 +122,15 @@ class Source:
     url: str
 
 
+def is_reference(word: str) -> bool:
+    """Whether a word on the command line names source on a server, and not a file here.
+
+    Its shape alone decides, never which files happen to exist: a URL, a sea address,
+    or a path under /sea/, /grove/ or /plot/. Everything else is a local file.
+    """
+    return word.startswith(("http://", "https://", "/sea/", "/grove/", "/plot/")) or ADDRESS.fullmatch(word) is not None
+
+
 def fetch(reference: str, origin: str = DEFAULT_ORIGIN) -> Source:
     if "://" in reference:
         # Validate the unmodified input before urlsplit can discard controls.
