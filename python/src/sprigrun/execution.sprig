@@ -1,0 +1,149 @@
+# Execution: registers, calls, the eight instructions, and what each costs.
+#
+# Every instruction is paid for before it is done. First the price of its row, which the row alone settles. Then,
+# once its operands are read, whatever more it will copy or keep. If either cannot be paid the run ends there, and
+# the instruction has not happened.
+
+def charge(m, fuel, space):               # take them and go on, or end the run
+    if m[2] < fuel:
+        stop(m, "out of fuel", [])
+        return False
+    if m[3] < space:
+        stop(m, "out of space", [])
+        return False
+    m[2] = m[2] - fuel
+    m[3] = m[3] - space
+    return True
+
+def get(m, registers, r):
+    if registers[r][0] == "empty":
+        return stop(m, "error", ["an empty register"])
+    return registers[r]
+
+def operands(m, registers, row, first):   # the values in the registers that a row names, from its place `first` on
+    found = []
+    at = first
+    while at < len(row) and m[0] == "":
+        found.append(get(m, registers, row[at]))
+        at = at + 1
+    return found
+
+def enter(m, code, values, into):         # begin a call. Its registers are paid for, and given back when it returns
+    c = m[6]
+    if len(values) != code[0]:
+        stop(m, "error", ["wrong number of arguments"])
+        return False
+    if not charge(m, c[3] * code[1], c[0] + c[2] * code[1]):
+        return False
+    while len(values) < code[1]:
+        values.append(["empty", 0])
+    frame = [code, 0, values, into]
+    if m[8] < len(m[5]):
+        m[5][m[8]] = frame
+    else:
+        m[5].append(frame)
+    m[8] = m[8] + 1
+    return True
+
+def send(m, way, x):                      # one plain value, out by an endpoint
+    if len(x) != 1:
+        return stop(m, "not yet", ["a message that is not one plain value"])
+    if not plain(x[0]):
+        return stop(m, "not yet", ["a message that is not one plain value"])
+    more = 0
+    if x[0][0] == "text":
+        more = len(x[0][1]) // m[6][4]
+    if charge(m, more, 0):
+        out = m[7][way]
+        if x[0][0] == "none":
+            out(None)
+        else:
+            out(x[0][1])
+    return ["none", 0]
+
+def step(m):                              # one instruction
+    c = m[6]
+    frame = m[5][m[8] - 1]
+    code = frame[0]
+    registers = frame[2]
+    row = code[2][frame[1]]
+    op = row[0]
+    frame[1] = frame[1] + 1
+    if op == "do":
+        if charge(m, c[3] * (len(row) - 2), 0):
+            x = operands(m, registers, row, 3)
+            if m[0] == "":
+                want = arity(row[2])
+                if want != -1 and want != len(x):
+                    stop(m, "error", ["wrong number of arguments"])
+                else:
+                    more = extra(m, row[2], x)
+                    if charge(m, more[0], more[1]):
+                        if row[2] == "code.new":
+                            value = new_code(m, x)
+                        else:
+                            value = apply(m, row[2], x)
+                        if m[0] == "":
+                            registers[row[1]] = value
+    elif op == "call":
+        if charge(m, c[3] * (len(row) - 1), 0):
+            f = get(m, registers, row[2])
+            x = operands(m, registers, row, 3)
+            if m[0] == "":
+                if f[0] == "endpoint":
+                    value = send(m, f[1], x)
+                    if m[0] == "":
+                        registers[row[1]] = value
+                elif f[0] == "code":
+                    enter(m, f[1], x, row[1])
+                else:
+                    stop(m, "not yet", ["calling this"])
+    elif charge(m, c[1], 0):
+        if op == "const":
+            registers[row[1]] = row[2]
+        elif op == "copy":
+            value = get(m, registers, row[2])
+            if m[0] == "":
+                registers[row[1]] = value
+        elif op == "self":
+            registers[row[1]] = ["code", code]
+        elif op == "jump":
+            frame[1] = row[1]
+        elif op == "branch":
+            test = get(m, registers, row[1])
+            if m[0] == "":
+                if test[0] != "bool":
+                    stop(m, "not yet", ["a condition that is not True or False"])
+                elif test[1]:
+                    frame[1] = row[2]
+                else:
+                    frame[1] = row[3]
+        else:
+            value = get(m, registers, row[1])
+            if m[0] == "":
+                m[8] = m[8] - 1
+                m[5][m[8]] = 0
+                m[3] = m[3] + c[0] + c[2] * code[1]
+                if m[8] == 0:
+                    if constant(value):
+                        stop(m, "value", value)
+                    else:
+                        stop(m, "not yet", ["a result that can change"])
+                else:
+                    m[5][m[8] - 1][2][frame[3]] = value
+    return 0
+
+def run(code, arguments, config, fuel, space, ways):      # the machine, when the run has ended
+    m = ["", 0, fuel, space, [], [], config, ways, 0]
+    values = []
+    at = 0
+    while at < len(arguments):
+        if not constant(arguments[at]) and arguments[at][0] != "endpoint":
+            stop(m, "not yet", ["an argument that can change"])
+        values.append(arguments[at])
+        at = at + 1
+    if m[0] == "":
+        enter(m, code, values, 0)
+    while m[0] == "":
+        step(m)
+    return m

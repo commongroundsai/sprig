@@ -1,0 +1,269 @@
+# Storage and values: what a value is, where lists live, and what each primitive does.
+#
+# A value is [kind, what it holds]. The kinds are none, bool, int, float, text, list, code and endpoint, and empty for a
+# register with nothing in it yet. A list holds the number of its place in the store, so that two names for one
+# list see the same items.
+#
+# The machine m is a list:
+#   m[0]  "" while it runs. Then how it ended: value, error, not yet, out of fuel, out of space
+#   m[1]  the value it ended with, or the words that say why
+#   m[2]  fuel left                              m[3]  space left
+#   m[4]  the store: the items of each list that was made
+#   m[5]  the calls it is in                     m[8]  how many of them
+#   m[6]  the config: [frame, instruction, item, register, text]
+#   m[7]  the ways out that it was given
+
+def limit():
+    return 9223372036854775807
+
+def stop(m, kind, why):                   # the run ends here. Only the first ending counts
+    if m[0] == "":
+        m[0] = kind
+        m[1] = why
+    return ["none", 0]
+
+def plain(v):                             # None, True, False, an integer, a float or a text
+    return v[0] == "none" or v[0] == "bool" or v[0] == "int" or v[0] == "float" or v[0] == "text"
+
+def constant(v):                          # what can never change
+    return plain(v) or v[0] == "code"
+
+def past(m):
+    return stop(m, "not yet", ["an integer past 64 bits"])
+
+def size(n):
+    if n < 0:
+        return -n
+    return n
+
+def add(m, x, y):                         # it asks before it adds, since the sum may not exist
+    if 0 < y and limit() - y < x:
+        return past(m)
+    if y < 0 and x < -limit() - y:
+        return past(m)
+    return ["int", x + y]
+
+def mul(m, x, y):
+    if x == 0 or y == 0:
+        return ["int", 0]
+    if limit() // size(y) < size(x):
+        return past(m)
+    return ["int", x * y]
+
+def exact():                              # up to here, every integer is exactly a float
+    return 9007199254740992
+
+def floats(m, a, b):                      # two numbers, as floats. [] and the run ends if they are not
+    found = []
+    pair = [a, b]
+    at = 0
+    while at < 2:
+        v = pair[at]
+        if v[0] == "float":
+            found.append(v[1])
+        elif v[0] != "int":
+            stop(m, "not yet", ["arithmetic on something that is not a number"])
+            return []
+        elif v[1] < -exact() or exact() < v[1]:
+            stop(m, "not yet", ["an integer past 2^53 with a float"])
+            return []
+        else:
+            found.append(v[1] / 1)
+        at = at + 1
+    return found
+
+def length(m, v):                         # of a text or a list. -1, and the run ends, for anything else
+    if v[0] == "text":
+        return len(v[1])
+    if v[0] == "list":
+        return len(m[4][v[1]])
+    stop(m, "not yet", ["the length of this"])
+    return -1
+
+def place(m, n, i):                       # i as a place among n. -1, and the run ends, if it is not one
+    if i[0] != "int" or i[1] < 0:
+        stop(m, "not yet", ["a place that is not 0 or more"])
+        return -1
+    if n <= i[1]:
+        stop(m, "error", ["no such place"])
+        return -1
+    return i[1]
+
+def equal(m, a, b):
+    if not plain(a) or not plain(b):
+        return stop(m, "not yet", ["comparing these"])
+    if a[0] != b[0]:
+        if (a[0] == "int" or a[0] == "float") and (b[0] == "int" or b[0] == "float"):
+            f = floats(m, a, b)
+            if m[0] != "":
+                return ["none", 0]
+            return ["bool", f[0] == f[1]]
+        if (a[0] == "int" or a[0] == "float") and b[0] == "bool" or a[0] == "bool" and (b[0] == "int" or b[0] == "float"):
+            return stop(m, "not yet", ["comparing these"])
+        return ["bool", False]
+    if a[0] == "none":
+        return ["bool", True]
+    return ["bool", a[1] == b[1]]
+
+def arity(name):                          # how many operands. -1: any number. -2: there is no such primitive
+    if name == "neg" or name == "len" or name == "ord" or name == "chr":
+        return 1
+    if name == "add" or name == "sub" or name == "mul" or name == "floordiv" or name == "mod" or name == "lt" or name == "le":
+        return 2
+    if name == "eq" or name == "getitem" or name == "append" or name == "truediv":
+        return 2
+    if name == "setitem" or name == "slice" or name == "code.new":
+        return 3
+    if name == "list.new" or name == "fail":
+        return -1
+    return -2
+
+def whole(name):                          # the ones that take two integers
+    return name == "add" or name == "sub" or name == "mul" or name == "floordiv" or name == "mod" or name == "lt" or name == "le"
+
+def extra(m, name, x):                    # [fuel, space] for what a primitive copies or keeps, beyond the price of its row
+    c = m[6]
+    if name == "list.new":
+        return [0, c[0] + c[2] * len(x)]
+    if name == "append" or name == "chr":
+        return [0, c[2]]
+    if name == "add" and x[0][0] == "text" and x[1][0] == "text":
+        n = len(x[0][1]) + len(x[1][1])
+        return [n // c[4], n * c[2]]
+    if name == "eq" and x[0][0] == "text" and x[1][0] == "text":
+        n = len(x[0][1])
+        if len(x[1][1]) < n:
+            n = len(x[1][1])
+        return [n // c[4], 0]
+    if name == "slice" and x[0][0] == "text" and x[1][0] == "int" and x[2][0] == "int":
+        if 0 <= x[1][1] and x[1][1] <= x[2][1] and x[2][1] <= len(x[0][1]):
+            n = x[2][1] - x[1][1]
+            return [n // c[4], n * c[2]]
+    if name == "code.new" and x[2][0] == "list":
+        rows = m[4][x[2][1]]
+        n = 0
+        at = 0
+        while at < len(rows):
+            n = n + c[0]
+            if rows[at][0] == "list":
+                row = m[4][rows[at][1]]
+                n = n + c[2] * len(row)
+                i = 0
+                while i < len(row):
+                    if row[i][0] == "text":
+                        n = n + c[2] * len(row[i][1])
+                    i = i + 1
+            at = at + 1
+        return [n, n]
+    return [0, 0]
+
+def apply(m, name, x):                    # what a primitive gives for these operands. code.new is with the bytecode
+    if name == "add" and x[0][0] == "text" and x[1][0] == "text":
+        return ["text", x[0][1] + x[1][1]]
+    if name == "truediv" or whole(name) and (x[0][0] == "float" or x[1][0] == "float"):
+        if name == "floordiv" or name == "mod":
+            return stop(m, "not yet", ["// and % on floats"])
+        f = floats(m, x[0], x[1])
+        if m[0] != "":
+            return ["none", 0]
+        if name == "add":
+            return ["float", f[0] + f[1]]
+        if name == "sub":
+            return ["float", f[0] - f[1]]
+        if name == "mul":
+            return ["float", f[0] * f[1]]
+        if name == "lt":
+            return ["bool", f[0] < f[1]]
+        if name == "le":
+            return ["bool", f[0] <= f[1]]
+        if f[1] == 0:
+            return stop(m, "error", ["division by zero"])
+        return ["float", f[0] / f[1]]
+    if whole(name):
+        if x[0][0] != "int" or x[1][0] != "int":
+            return stop(m, "not yet", ["arithmetic on something that is not a number"])
+        a = x[0][1]
+        b = x[1][1]
+        if name == "add":
+            return add(m, a, b)
+        if name == "sub":
+            return add(m, a, -b)
+        if name == "mul":
+            return mul(m, a, b)
+        if name == "lt":
+            return ["bool", a < b]
+        if name == "le":
+            return ["bool", a <= b]
+        if b == 0:
+            return stop(m, "error", ["division by zero"])
+        if name == "floordiv":
+            return ["int", a // b]
+        return ["int", a % b]
+    if name == "neg":
+        if x[0][0] == "float":
+            return ["float", -x[0][1]]
+        if x[0][0] != "int":
+            return stop(m, "not yet", ["arithmetic on something that is not a number"])
+        return ["int", -x[0][1]]
+    if name == "eq":
+        return equal(m, x[0], x[1])
+    if name == "len":
+        n = length(m, x[0])
+        if n < 0:
+            return ["none", 0]
+        return ["int", n]
+    if name == "getitem":
+        n = length(m, x[0])
+        if n < 0:
+            return ["none", 0]
+        i = place(m, n, x[1])
+        if i < 0:
+            return ["none", 0]
+        if x[0][0] == "text":
+            text = x[0][1]
+            return ["text", text[i:i + 1]]
+        return m[4][x[0][1]][i]
+    if name == "setitem" or name == "append":
+        if x[0][0] != "list":
+            return stop(m, "not yet", ["a list was needed"])
+        items = m[4][x[0][1]]
+        if name == "append":
+            items.append(x[1])
+            return ["none", 0]
+        i = place(m, len(items), x[1])
+        if 0 <= i:
+            items[i] = x[2]
+        return ["none", 0]
+    if name == "slice":
+        if x[0][0] != "text" or x[1][0] != "int" or x[2][0] != "int":
+            return stop(m, "not yet", ["this part"])
+        text = x[0][1]
+        if x[1][1] < 0 or x[2][1] < x[1][1] or len(text) < x[2][1]:
+            return stop(m, "not yet", ["this part"])
+        return ["text", text[x[1][1]:x[2][1]]]
+    if name == "ord":
+        if x[0][0] != "text":
+            return stop(m, "not yet", ["the number of something that is not one character"])
+        if len(x[0][1]) != 1:
+            return stop(m, "not yet", ["the number of something that is not one character"])
+        return ["int", ord(x[0][1])]
+    if name == "chr":
+        if x[0][0] != "int":
+            return stop(m, "not yet", ["the character of something that is not an integer"])
+        n = x[0][1]
+        if n < 0 or 1114111 < n:
+            return stop(m, "error", ["no such character"])
+        if 55296 <= n and n <= 57343:
+            return stop(m, "not yet", ["half of a pair, which is not a character"])
+        return ["text", chr(n)]
+    if name == "list.new":
+        m[4].append(x)
+        return ["list", len(m[4]) - 1]
+    if name == "fail":
+        at = 0
+        while at < len(x):
+            if not constant(x[at]):
+                return stop(m, "not yet", ["failing with something that can change"])
+            at = at + 1
+        return stop(m, "error", x)
+    return stop(m, "error", ["no such primitive"])

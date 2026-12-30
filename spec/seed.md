@@ -35,7 +35,7 @@ registers 3
 
 It comes in two steps, because a Code object says which rules it follows and a source does not. From **6 February 2027**, with version 0.1.0, Code objects are promised [1] and every released compiler is kept [3]. From **20 March 2027**, source is promised too [3].
 
-[1] **A Code object goes on doing what it does.** Its first line names its rules: `sprig code 1`. With the same arguments, the same fuel and the same space, it sends the same messages in the same order and ends in the same way in every later runtime. If the rules turn out to have a mistake, they stay as they are, and the repair gets a new number. Old Code objects do not notice.
+[1] **A Code object goes on doing what it does.** Its first line names its rules: `sprig code 1`. With the same arguments, the same fuel, the same space and the same config [22], it sends the same messages in the same order and ends in the same way in every later runtime. If the rules turn out to have a mistake, they stay as they are, and the repair gets a new number. Old Code objects do not notice.
 
 [2] A run ends in one of these ways:
 
@@ -57,9 +57,13 @@ A compiler is free to make a source cost more or less than before. The aim is a 
 
 ## Values
 
-[5] The values are `None`, `True`, `False`, integers, text, lists, Code objects, and endpoints [23].
+[5] The values are `None`, `True`, `False`, integers, floats, text, lists, Code objects, and endpoints [23].
 
 [6] Integers go from −(2^63 − 1) to 2^63 − 1. Anything past that is *not yet*, also on the way to a smaller result.
+
+[6a] **A float is 64 bits by IEEE 754**, and `+ - * /` on floats give what that standard says, rounding to the nearest. So they are the same on every machine. A float comes from `/`: there is no way to write one out yet, and a float cannot be a constant in a Code object yet. There are infinities, and there is one value that is not a number, which equals nothing, itself included.
+
+[6b] **An integer meets a float only where it is exactly one**: from −2^53 to 2^53. There it counts as that float, as in Python. An integer past that, with a float or under `/`, is *not yet*: Python would round it, and we have not decided to.
 
 [7] Text is a sequence of Unicode characters.
 
@@ -98,14 +102,15 @@ A compiler is free to make a source cost more or less than before. The aim is a 
 
 ## Primitives
 
-[17] There are nineteen primitives. More may come. **A name never changes its meaning.** Each is named for the Python it comes from, and not for the values it takes today. `add` means Python's `+`: now it adds integers, and anything else is *not yet*.
+[17] There are twenty primitives. More may come. **A name never changes its meaning.** Each is named for the Python it comes from, and not for the values it takes today. `add` means Python's `+`: now it adds integers, and anything else is *not yet*.
 
 | | Is an error | Is *not yet* |
 | --- | --- | --- |
-| `add` `sub` `mul` `neg`, for `+`, `-`, `*` and `-x` | | a result past 64 bits; anything but integers (`True` is not one) |
+| `add` `sub` `mul` `neg`, for `+`, `-`, `*` and `-x` | | an integer result past 64 bits; anything but numbers (`True` is not one); see [6b] |
+| `truediv`, for `/`: always a float | dividing by zero | anything but numbers; see [6b] |
 | `add` also joins two texts | | a text and anything else |
-| `floordiv` `mod`, for `//` and `%`, rounding down as in Python | dividing by zero | the same |
-| `lt` `le`, for `<` and `<=` | | anything but integers |
+| `floordiv` `mod`, for `//` and `%`, rounding down as in Python | dividing by zero | a float; anything but integers |
+| `lt` `le`, for `<` and `<=` | | anything but numbers; see [6b] |
 | `eq`, for `==` | | see [18] |
 | `len` | | anything but a text or a list |
 | `getitem`, for `q[i]`: an item of a list, or a character of a text | past the end | a negative place |
@@ -117,17 +122,39 @@ A compiler is free to make a source cost more or less than before. The aim is a 
 | `code.new`, from a number of arguments, a number of registers, and a list of instructions | not a Code object, by [11] | an instruction or primitive that this version does not know |
 | `fail`, with any number of values | always | |
 
-[18] `eq` gives `False` for values of different kinds. It is *not yet* for lists, Code objects and endpoints, and for `True` or `False` against an integer. (Python says that `True` equals `1`, and Sprig has not decided.)
+[18] `eq` gives `False` for values of different kinds. An integer and a float are of one kind here, numbers, and are equal if they are the same number [6b]. It is *not yet* for lists, Code objects and endpoints, and for `True` or `False` against a number. (Python says that `True` equals `1`, and Sprig has not decided.)
 
 [19] The wrong number of operands is an error. So is a text that cannot be read. But an instruction, a primitive or a kind of constant that this version does not know is *not yet*, whatever stands after it on its line: a later version may have it, and an error has to stay an error [2]. A Code object that names an unknown primitive is refused when it is read, as *not yet*.
 
 ## Fuel and space
 
-[20] **Fuel** is how much a run may do. Each instruction costs some, and a primitive that does more costs more. So every run ends.
+[20] **Fuel** is how much a run may do, and **space** is how much it may hold at once. **Every instruction is paid for before it is done.** If there is not enough left, the run ends there, out of fuel or out of space, and the instruction has not happened. So every run ends.
 
-[21] **Space** is how many values a run may hold at once: the registers of the calls it is in, and what it has put in lists and texts. It is asked for before room is made. A call gives back its registers when it returns. Lists and texts are counted until the run ends, so that the count does not depend on when memory is cleaned up.
+[21] **You pay for what you touch.** The words in `this type` are the prices of [22].
 
-[22] What each thing costs belongs to the rules that a Code object names [1]. What a source costs depends on its compiler, and is not promised. A program cannot see its fuel or its space.
+| | Fuel | Space |
+| --- | --- | --- |
+| `const` `copy` `self` `jump` `branch` `return` | `instruction` | |
+| `do` | `register`, for each register it names, its own included | |
+| `call` | the same, and `register` for each register of what it calls | `frame`, and `item` for each register of what it calls. Given back when it returns |
+| a text that is joined, cut, compared or sent | 1 more for every full `text` characters | `item` for each character of a new text |
+| `list.new` | | `frame`, and `item` for each item |
+| `append`, `chr` | | `item` |
+| `code.new` | `frame` for each row, and `item` for each value and each character in it | the same |
+
+The program itself is a call, and pays as one. Lists and texts are not given back before the run ends, so that the count does not depend on when memory is cleaned up.
+
+[22] **The prices are a config, which a run is given when it starts and keeps.** There is one today:
+
+```
+frame 4
+instruction 1
+item 1
+register 1
+text 64
+```
+
+**Nothing is in a config that a program with enough fuel and space could notice.** It can change whether a run ends, and never what it gives. What a source costs depends on its compiler too, and is not promised. A program cannot see its fuel, its space or its config.
 
 ## Reaching outside
 
@@ -144,7 +171,7 @@ A compiler is free to make a source cost more or less than before. The aim is a 
 - `assert test` and `assert test, message`, which stop the run with an error if the test is `False`
 - `pass`, which does nothing
 - integers, text in single or double quotes, `None`, `True`, `False` and lists
-- `+ - * // %`, `-x`, and `< > <= >=` on integers, and `==` and `!=` [18], with one comparison at a time
+- `+ - * / // %`, `-x`, and `< > <= >=` on numbers, and `==` and `!=` [18], with one comparison at a time
 - `+` between two texts, which joins them
 - `and`, `or` and `not`
 - calls, items as in `q[i]`, parts of a text as in `t[i:j]`, `q.append(x)`, `len`, `ord` and `chr`
@@ -184,11 +211,12 @@ This need not make it slow. A runtime can turn a Code object into whatever form 
 ## How it is checked
 
 - **Lean.** `lean/Seed.lean` defines what a Code object does, and states the promise [1]. It proves that more fuel never changes how a finished run ended, that a Code object gives at most one value and one list of messages for the same arguments, and that what has been sent is never taken back.
-- **The runtime and the definition** are compared on thousands of random Code objects at each change, and on the compiler compiling itself.
+- **The runtime is written in Sprig**, in [three files](../python/src/sprigrun/): `values.sprig`, `bytecode.sprig` and `execution.sprig`. Python runs them as they stand. At each change it is compared with the Lean definition on thousands of random Code objects, and on the compiler compiling itself.
+- **The runtime runs itself.** Compiled to a Code object and run by itself, it has to give a program the same value for the same fuel. Python forgives things that Sprig does not, and this is how we know that the three files do not lean on that.
 - **Sprig and Python** are compared on random programs, and on programs damaged at random.
 - **The promised programs** in `cases.json` are run at each change. None is ever changed or removed.
 
-Not proved: that the Python runtime is the Lean definition, or that the compiler agrees with Python. Those are tested. The text of a Code object [12 to 16] is not defined in Lean yet, and the definition counts fuel more simply and does not count space.
+Not proved: that the runtime written in Sprig is the Lean definition, or that the compiler agrees with Python. Those are tested. The text of a Code object [12 to 16] is not defined in Lean yet, and the definition counts fuel more simply and does not count space.
 
 ## What comes next
 

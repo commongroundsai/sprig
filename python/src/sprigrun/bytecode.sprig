@@ -1,0 +1,341 @@
+# The bytecode: what a Code object is, and the one check that every Code object passes when it is made.
+#
+# A Code object is [arguments, registers, rows, address]. A row is its instruction's name and then its
+# operands: numbers for registers and lines, a name for a primitive, and a value for a constant.
+# Its text is written and read at the end of this file. There is one way to write a Code object, and the reader
+# makes sure of it by writing what it read and comparing.
+
+def shape(op):                            # r a register, v a value, p a primitive, t a line, * any more registers
+    if op == "const":
+        return "rv"
+    if op == "copy":
+        return "rr"
+    if op == "self" or op == "return":
+        return "r"
+    if op == "do":
+        return "rp*"
+    if op == "call":
+        return "rr*"
+    if op == "jump":
+        return "t"
+    if op == "branch":
+        return "rtt"
+    return ""
+
+def refuse(m, why):
+    stop(m, "error", ["not a Code", why])
+    return []
+
+def later(m, why):
+    stop(m, "not yet", [why])
+    return []
+
+def make(m, args, registers, rows):       # the Code object of these rows, each a list of values. [] if the run ended
+    if args[0] != "int" or registers[0] != "int":
+        return refuse(m, "arguments and registers")
+    if args[1] < 0 or registers[1] < args[1]:
+        return refuse(m, "arguments and registers")
+    built = []
+    at = 0
+    while at < len(rows):
+        row = rows[at]
+        if len(row) == 0:
+            return later(m, "an instruction with no name")
+        if row[0][0] != "text":
+            return later(m, "an instruction with no name")
+        kinds = shape(row[0][1])
+        if kinds == "":
+            return later(m, "this instruction")
+        fixed = len(kinds)
+        more = False
+        if kinds[fixed - 1:fixed] == "*":
+            fixed = fixed - 1
+            more = True
+        if len(row) - 1 < fixed or (fixed < len(row) - 1 and not more):
+            return refuse(m, "operands")
+        new = [row[0][1]]
+        i = 0
+        while i < len(row) - 1:
+            x = row[i + 1]
+            kind = "r"
+            if i < fixed:
+                kind = kinds[i:i + 1]
+            if kind == "v":
+                if x[0] == "endpoint":
+                    return later(m, "an endpoint as a constant")
+                if x[0] == "float":
+                    return later(m, "a float as a constant")
+                if not constant(x):
+                    return refuse(m, "a constant that can change")
+                new.append(x)
+            elif kind == "p":
+                if x[0] != "text":
+                    return later(m, "this primitive")
+                if arity(x[1]) == -2:
+                    return later(m, "this primitive")
+                new.append(x[1])
+            else:
+                top = registers[1]
+                if kind == "t":
+                    top = len(rows)
+                if x[0] != "int":
+                    return refuse(m, "a register or a line")
+                if x[1] < 0 or top <= x[1]:
+                    return refuse(m, "a register or a line")
+                new.append(x[1])
+            i = i + 1
+        built.append(new)
+        at = at + 1
+    if len(built) == 0:
+        return refuse(m, "it runs off the end")
+    last = built[len(built) - 1][0]
+    if last != "jump" and last != "branch" and last != "return":
+        return refuse(m, "it runs off the end")
+    return [args[1], registers[1], built, ""]
+
+def new_code(m, x):                       # the primitive code.new: arguments, registers, and a list of rows
+    if x[2][0] != "list":
+        return stop(m, "not yet", ["a list was needed"])
+    given = m[4][x[2][1]]
+    rows = []
+    at = 0
+    while at < len(given):
+        if given[at][0] != "list":
+            return stop(m, "not yet", ["a list was needed"])
+        rows.append(m[4][given[at][1]])
+        at = at + 1
+    code = make(m, x[0], x[1], rows)
+    if m[0] != "":
+        return ["none", 0]
+    return ["code", code]
+
+
+# --- the text of a Code object ---
+
+def digits(n, base):                      # a whole number, 0 or more, in base 10 or 16
+    if n == 0:
+        return "0"
+    text = ""
+    while 0 < n:
+        d = n % base
+        text = "0123456789abcdef"[d:d + 1] + text
+        n = n // base
+    return text
+
+def number(n):
+    if n < 0:
+        return "-" + digits(-n, 10)
+    return digits(n, 10)
+
+def quote(text):                          # printable ASCII as itself, but for the quote and the backslash
+    out = '"'
+    at = 0
+    while at < len(text):
+        c = ord(text[at])
+        if 32 <= c and c <= 126 and c != 34 and c != 92:
+            out = out + text[at:at + 1]
+        else:
+            out = out + chr(92) + "u{" + digits(c, 16) + "}"
+        at = at + 1
+    return out + '"'
+
+def write(m, code):                       # the one text of a Code object. Those inside it must have their addresses
+    text = "sprig code 1" + chr(10) + "args " + number(code[0]) + chr(10) + "registers " + number(code[1]) + chr(10)
+    at = 0
+    while at < len(code[2]):
+        row = code[2][at]
+        kinds = shape(row[0])
+        line = number(at) + " " + row[0]
+        i = 1
+        while i < len(row):
+            kind = "r"
+            if i < len(kinds) + 1:
+                kind = kinds[i - 1:i]
+            if kind == "r" or kind == "*":
+                line = line + " r" + number(row[i])
+            elif kind == "t":
+                line = line + " " + number(row[i])
+            elif kind == "p":
+                line = line + " " + row[i]
+            elif row[i][0] == "none":
+                line = line + " None"
+            elif row[i][0] == "bool" and row[i][1]:
+                line = line + " True"
+            elif row[i][0] == "bool":
+                line = line + " False"
+            elif row[i][0] == "int":
+                line = line + " int " + number(row[i][1])
+            elif row[i][0] == "text":
+                line = line + " text " + quote(row[i][1])
+            elif row[i][1][3] == "":
+                stop(m, "not yet", ["a Code object inside it has no address yet"])
+                return ""
+            else:
+                line = line + " code " + row[i][1][3]
+            i = i + 1
+        text = text + line + chr(10)
+        at = at + 1
+    return text
+
+def whole_number(word, start, base):      # [the number, ""], or [0, "not one"], or [0, "past"] if it is past 64 bits
+    at = start
+    if at < len(word) and word[at] == "-":
+        at = at + 1
+    if len(word) <= at:
+        return [0, "not one"]
+    value = 0
+    past = False
+    while at < len(word):
+        c = ord(word[at])
+        d = -1
+        if 48 <= c and c <= 57:
+            d = c - 48
+        elif base == 16 and 97 <= c and c <= 102:
+            d = c - 87
+        if d < 0:
+            return [0, "not one"]
+        if not past and (limit() - d) // base < value:
+            past = True
+        if not past:
+            value = value * base + d
+        at = at + 1
+    if past:
+        return [0, "past"]
+    if word[start] == "-":
+        return [-value, ""]
+    return [value, ""]
+
+def starts(text, prefix):                 # asking for a part that is not there would stop us, so the length is asked first
+    return len(prefix) <= len(text) and text[0:len(prefix)] == prefix
+
+def unquote(word):                        # [the text, True], or ["", False]
+    if len(word) < 2 or word[0] != '"' or word[len(word) - 1] != '"':
+        return ["", False]
+    out = ""
+    at = 1
+    while at < len(word) - 1:
+        if ord(word[at]) != 92:
+            out = out + word[at:at + 1]
+            at = at + 1
+        else:
+            if len(word) - 1 < at + 3:
+                return ["", False]
+            end = at + 3
+            while end < len(word) - 1 and word[end] != "}":
+                end = end + 1
+            if word[at + 1:at + 3] != "u{" or end == len(word) - 1 or 9 < end - at:
+                return ["", False]
+            n = whole_number(word[at + 3:end], 0, 16)
+            if n[1] != "" or n[0] < 0 or 1114111 < n[0] or (55296 <= n[0] and n[0] <= 57343):
+                return ["", False]
+            out = out + chr(n[0])
+            at = end + 1
+    return [out, True]
+
+def split(text, mark, most):              # the pieces between marks. After `most` pieces the rest is one
+    pieces = []
+    start = 0
+    at = 0
+    while at < len(text):
+        if text[at] == mark and len(pieces) + 1 < most:
+            pieces.append(text[start:at])
+            start = at + 1
+        at = at + 1
+    pieces.append(text[start:len(text)])
+    return pieces
+
+def operand(word):                        # r7 or 7, as a value. ["empty", 0] if it is neither
+    start = 0
+    if 0 < len(word) and word[0] == "r":
+        start = 1
+    n = whole_number(word, start, 10)
+    if n[1] != "":
+        return ["empty", 0]
+    return ["int", n[0]]
+
+def find(known, address):                 # the Code object with this address among [address, Code object] pairs
+    at = 0
+    while at < len(known):
+        if known[at][0] == address:
+            return ["code", known[at][1]]
+        at = at + 1
+    return ["empty", 0]
+
+def read(m, text, known):                 # one Code object from its text. [] if the run ended
+    # What cannot be read is an error. But an instruction or a kind of constant that this version does not know is
+    # not yet, whatever stands after it: a later version may have it, and an error has to stay an error.
+    if len(text) == 0 or ord(text[len(text) - 1]) != 10:
+        return refuse(m, "it cannot be read")
+    lines = split(text[0:len(text) - 1], chr(10), limit())
+    if len(lines) < 3:
+        return refuse(m, "it cannot be read")
+    if lines[0] != "sprig code 1":
+        return later(m, "this kind of file")
+    args = whole_number(lines[1], 5, 10)
+    registers = whole_number(lines[2], 10, 10)
+    rows = []
+    at = 3
+    while at < len(lines):
+        parts = split(lines[at], " ", 2)
+        if len(parts) < 2:
+            parts.append("")
+        words = split(parts[1], " ", limit())
+        if shape(words[0]) == "":
+            return later(m, "this instruction")
+        if words[0] == "const":
+            words = split(parts[1], " ", 3)
+            if len(words) < 3:
+                return refuse(m, "it cannot be read")
+            value = split(words[2], " ", 2)
+            if len(value) == 1:
+                value.append("")
+            found = ["empty", 0]
+            if value[0] == "None":
+                found = ["none", 0]
+            elif value[0] == "True":
+                found = ["bool", True]
+            elif value[0] == "False":
+                found = ["bool", False]
+            elif value[0] == "int":
+                n = whole_number(value[1], 0, 10)
+                if n[1] == "past":
+                    return later(m, "an integer past 64 bits")
+                if n[1] == "":
+                    found = ["int", n[0]]
+            elif value[0] == "text":
+                t = unquote(value[1])
+                if t[1]:
+                    found = ["text", t[0]]
+            elif value[0] == "code":
+                found = find(known, value[1])
+            else:
+                return later(m, "this kind of constant")
+            to = operand(words[1])
+            if found[0] == "empty" or to[0] == "empty":
+                return refuse(m, "it cannot be read")
+            rows.append([["text", "const"], to, found])
+        else:
+            if words[0] == "do" and 2 < len(words) and arity(words[2]) == -2:
+                return later(m, "this primitive")
+            row = [["text", words[0]]]
+            i = 1
+            while i < len(words):
+                if i == 2 and words[0] == "do":
+                    row.append(["text", words[i]])
+                else:
+                    row.append(operand(words[i]))
+                    if row[i][0] == "empty":
+                        return refuse(m, "it cannot be read")
+                i = i + 1
+            rows.append(row)
+        at = at + 1
+    if not starts(lines[1], "args ") or not starts(lines[2], "registers ") or args[1] == "not one" or registers[1] == "not one":
+        return refuse(m, "it cannot be read")
+    if args[1] == "past" or registers[1] == "past":
+        return later(m, "more registers than a number can count")
+    code = make(m, ["int", args[0]], ["int", registers[0]], rows)
+    if m[0] != "":
+        return []
+    if write(m, code) != text:
+        return refuse(m, "it is not written in the one way")
+    return code

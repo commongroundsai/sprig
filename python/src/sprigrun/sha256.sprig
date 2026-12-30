@@ -1,0 +1,177 @@
+# SHA-256, in a language with no operations on bits: only + - * // % and comparing.
+#
+# A word is a whole number from 0 to 4294967295. "Both" is what the standard calls AND, and "either" is XOR.
+# Everything else is made of those and of whole-number arithmetic. It is slow, and it is a definition.
+
+def table_of_both():                      # both(x, y) for every pair of numbers below 16, at 16 * x + y
+    table = []
+    x = 0
+    while x < 16:
+        y = 0
+        while y < 16:
+            found = 0
+            bit = 1
+            while bit < 16:
+                if bit <= x % (bit * 2) and bit <= y % (bit * 2):
+                    found = found + bit
+                bit = bit * 2
+            table.append(found)
+            y = y + 1
+        x = x + 1
+    return table
+
+def powers_of_two():                      # 1, 2, 4 … up to 4294967296
+    powers = [1]
+    while len(powers) < 33:
+        powers.append(powers[len(powers) - 1] * 2)
+    return powers
+
+def both(t, a, b):                        # the bits that are in a and in b, four at a time
+    out = 0
+    scale = 1
+    while 0 < a and 0 < b:
+        out = out + t[(a % 16) * 16 + b % 16] * scale
+        a = a // 16
+        b = b // 16
+        scale = scale * 16
+    return out
+
+def either(t, a, b):                      # the bits that are in one and not in the other
+    return a + b - 2 * both(t, a, b)
+
+def turn(p, x, n):                        # the word turned to the right by n bits
+    return x // p[n] + (x % p[n]) * p[32 - n]
+
+def three(t, p, x, a, b, c):              # x turned three ways, combined
+    return either(t, either(t, turn(p, x, a), turn(p, x, b)), turn(p, x, c))
+
+def constants():                          # the first 32 bits of the fractions of the cube roots of the first 64 primes
+    return [1116352408, 1899447441, 3049323471, 3921009573, 961987163, 1508970993, 2453635748, 2870763221, 3624381080, 310598401, 607225278, 1426881987, 1925078388, 2162078206, 2614888103, 3248222580, 3835390401, 4022224774, 264347078, 604807628, 770255983, 1249150122, 1555081692, 1996064986, 2554220882, 2821834349, 2952996808, 3210313671, 3336571891, 3584528711, 113926993, 338241895, 666307205, 773529912, 1294757372, 1396182291, 1695183700, 1986661051, 2177026350, 2456956037, 2730485921, 2820302411, 3259730800, 3345764771, 3516065817, 3600352804, 4094571909, 275423344, 430227734, 506948616, 659060556, 883997877, 958139571, 1322822218, 1537002063, 1747873779, 1955562222, 2024104815, 2227730452, 2361852424, 2428436474, 2756734187, 3204031479, 3329325298]
+
+def block(t, p, k, h, w):                 # one block of 16 words, in w[0] to w[15], is worked into h
+    i = 16
+    while i < 64:
+        x = w[i - 15]
+        y = w[i - 2]
+        s0 = either(t, either(t, turn(p, x, 7), turn(p, x, 18)), x // 8)
+        s1 = either(t, either(t, turn(p, y, 17), turn(p, y, 19)), y // 1024)
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) % 4294967296
+        i = i + 1
+    a = h[0]
+    b = h[1]
+    c = h[2]
+    d = h[3]
+    e = h[4]
+    f = h[5]
+    g = h[6]
+    z = h[7]
+    i = 0
+    while i < 64:
+        choice = both(t, e, f) + both(t, 4294967295 - e, g)
+        t1 = (z + three(t, p, e, 6, 11, 25) + choice + k[i] + w[i]) % 4294967296
+        ab = both(t, a, b)
+        most = ab + both(t, c, a + b - 2 * ab)
+        t2 = (three(t, p, a, 2, 13, 22) + most) % 4294967296
+        z = g
+        g = f
+        f = e
+        e = (d + t1) % 4294967296
+        d = c
+        c = b
+        b = a
+        a = (t1 + t2) % 4294967296
+        i = i + 1
+    h[0] = (h[0] + a) % 4294967296
+    h[1] = (h[1] + b) % 4294967296
+    h[2] = (h[2] + c) % 4294967296
+    h[3] = (h[3] + d) % 4294967296
+    h[4] = (h[4] + e) % 4294967296
+    h[5] = (h[5] + f) % 4294967296
+    h[6] = (h[6] + g) % 4294967296
+    h[7] = (h[7] + z) % 4294967296
+    return 0
+
+def utf8(text):                           # the bytes of a text
+    out = []
+    at = 0
+    while at < len(text):
+        c = ord(text[at])
+        if c < 128:
+            out.append(c)
+        elif c < 2048:
+            out.append(192 + c // 64)
+            out.append(128 + c % 64)
+        elif c < 65536:
+            out.append(224 + c // 4096)
+            out.append(128 + (c // 64) % 64)
+            out.append(128 + c % 64)
+        else:
+            out.append(240 + c // 262144)
+            out.append(128 + (c // 4096) % 64)
+            out.append(128 + (c // 64) % 64)
+            out.append(128 + c % 64)
+        at = at + 1
+    return out
+
+def hex8(n):
+    text = ""
+    i = 0
+    while i < 8:
+        d = n % 16
+        text = "0123456789abcdef"[d:d + 1] + text
+        n = n // 16
+        i = i + 1
+    return text
+
+def decimal(n):
+    if n == 0:
+        return "0"
+    text = ""
+    while 0 < n:
+        d = n % 10
+        text = "0123456789"[d:d + 1] + text
+        n = n // 10
+    return text
+
+def hash_of(data):                        # the SHA-256 of a list of bytes, as 64 hexadecimal digits
+    t = table_of_both()
+    p = powers_of_two()
+    k = constants()
+    h = [1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225]
+    bits = len(data) * 8
+    data.append(128)
+    while len(data) % 64 != 56:
+        data.append(0)
+    tail = []                             # how many bits there were, as eight bytes, the largest first
+    while len(tail) < 8:
+        tail.append(bits % 256)
+        bits = bits // 256
+    i = 7
+    while 0 <= i:
+        data.append(tail[i])
+        i = i - 1
+    w = []
+    while len(w) < 64:
+        w.append(0)
+    at = 0
+    while at < len(data):
+        i = 0
+        while i < 16:
+            w[i] = data[at] * 16777216 + data[at + 1] * 65536 + data[at + 2] * 256 + data[at + 3]
+            at = at + 4
+            i = i + 1
+        block(t, p, k, h, w)
+    out = ""
+    i = 0
+    while i < 8:
+        out = out + hex8(h[i])
+        i = i + 1
+    return out
+
+def sha256(text):
+    return hash_of(utf8(text))
+
+def address(text):                        # of a Code object, from its text: the hash, an underscore, and how many bytes
+    data = utf8(text)
+    size = len(data)
+    return hash_of(data) + "_" + decimal(size)

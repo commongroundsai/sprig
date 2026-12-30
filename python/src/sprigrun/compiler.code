@@ -438,7 +438,7 @@ registers 10
 152 do r5 fail r5 r3
 153 jump 167
 154 const r5 code 7e22ecbb4a05eab78a06d0920c184c9559ce941a8fda35ae685585aafe73879b_317
-155 const r6 text "()[]:,.+-*%<>="
+155 const r6 text "()[]:,.+-*/%<>="
 156 do r7 getitem r0 r3
 157 call r5 r5 r6 r7
 158 branch r5 159 161
@@ -867,22 +867,28 @@ registers 9
 75 branch r2 81 76
 76 const r3 int 1
 77 do r3 getitem r1 r3
-78 const r4 text "//"
+78 const r4 text "/"
 79 do r3 eq r3 r4
 80 copy r2 r3
 81 branch r2 87 82
 82 const r3 int 1
 83 do r3 getitem r1 r3
-84 const r4 text "%"
+84 const r4 text "//"
 85 do r3 eq r3 r4
 86 copy r2 r3
-87 branch r2 88 90
-88 const r2 int 6
-89 return r2
-90 const r2 int 0
-91 return r2
-92 const r2 None
-93 return r2
+87 branch r2 93 88
+88 const r3 int 1
+89 do r3 getitem r1 r3
+90 const r4 text "%"
+91 do r3 eq r3 r4
+92 copy r2 r3
+93 branch r2 94 96
+94 const r2 int 6
+95 return r2
+96 const r2 int 0
+97 return r2
+98 const r2 None
+99 return r2
 
 sprig code 1
 args 5
@@ -895,7 +901,7 @@ registers 8
 5 const r7 text "add"
 6 do r6 list.new r6 r4 r7 r2 r3
 7 call r5 r5 r0 r6
-8 jump 97
+8 jump 106
 9 const r5 text "-"
 10 do r5 eq r1 r5
 11 branch r5 12 18
@@ -904,7 +910,7 @@ registers 8
 14 const r7 text "sub"
 15 do r6 list.new r6 r4 r7 r2 r3
 16 call r5 r5 r0 r6
-17 jump 97
+17 jump 106
 18 const r5 text "*"
 19 do r5 eq r1 r5
 20 branch r5 21 27
@@ -913,79 +919,88 @@ registers 8
 23 const r7 text "mul"
 24 do r6 list.new r6 r4 r7 r2 r3
 25 call r5 r5 r0 r6
-26 jump 97
-27 const r5 text "//"
+26 jump 106
+27 const r5 text "/"
 28 do r5 eq r1 r5
 29 branch r5 30 36
 30 const r5 code efd7df6c3f537d3a3ee5c8261366a97f1a30aff15c007d3d6b792ba5b8e07bd5_222
 31 const r6 text "do"
-32 const r7 text "floordiv"
+32 const r7 text "truediv"
 33 do r6 list.new r6 r4 r7 r2 r3
 34 call r5 r5 r0 r6
-35 jump 97
-36 const r5 text "%"
+35 jump 106
+36 const r5 text "//"
 37 do r5 eq r1 r5
 38 branch r5 39 45
 39 const r5 code efd7df6c3f537d3a3ee5c8261366a97f1a30aff15c007d3d6b792ba5b8e07bd5_222
 40 const r6 text "do"
-41 const r7 text "mod"
+41 const r7 text "floordiv"
 42 do r6 list.new r6 r4 r7 r2 r3
 43 call r5 r5 r0 r6
-44 jump 97
-45 const r5 text "<"
+44 jump 106
+45 const r5 text "%"
 46 do r5 eq r1 r5
 47 branch r5 48 54
 48 const r5 code efd7df6c3f537d3a3ee5c8261366a97f1a30aff15c007d3d6b792ba5b8e07bd5_222
 49 const r6 text "do"
-50 const r7 text "lt"
+50 const r7 text "mod"
 51 do r6 list.new r6 r4 r7 r2 r3
 52 call r5 r5 r0 r6
-53 jump 97
-54 const r5 text ">"
+53 jump 106
+54 const r5 text "<"
 55 do r5 eq r1 r5
 56 branch r5 57 63
 57 const r5 code efd7df6c3f537d3a3ee5c8261366a97f1a30aff15c007d3d6b792ba5b8e07bd5_222
 58 const r6 text "do"
 59 const r7 text "lt"
-60 do r6 list.new r6 r4 r7 r3 r2
+60 do r6 list.new r6 r4 r7 r2 r3
 61 call r5 r5 r0 r6
-62 jump 97
-63 const r5 text "=="
+62 jump 106
+63 const r5 text ">"
 64 do r5 eq r1 r5
 65 branch r5 66 72
 66 const r5 code efd7df6c3f537d3a3ee5c8261366a97f1a30aff15c007d3d6b792ba5b8e07bd5_222
 67 const r6 text "do"
-68 const r7 text "eq"
-69 do r6 list.new r6 r4 r7 r2 r3
+68 const r7 text "lt"
+69 do r6 list.new r6 r4 r7 r3 r2
 70 call r5 r5 r0 r6
-71 jump 97
-72 const r5 text "<="
+71 jump 106
+72 const r5 text "=="
 73 do r5 eq r1 r5
 74 branch r5 75 81
 75 const r5 code efd7df6c3f537d3a3ee5c8261366a97f1a30aff15c007d3d6b792ba5b8e07bd5_222
 76 const r6 text "do"
-77 const r7 text "le"
+77 const r7 text "eq"
 78 do r6 list.new r6 r4 r7 r2 r3
 79 call r5 r5 r0 r6
-80 jump 97
-81 const r5 text ">="
+80 jump 106
+81 const r5 text "<="
 82 do r5 eq r1 r5
 83 branch r5 84 90
 84 const r5 code efd7df6c3f537d3a3ee5c8261366a97f1a30aff15c007d3d6b792ba5b8e07bd5_222
 85 const r6 text "do"
 86 const r7 text "le"
-87 do r6 list.new r6 r4 r7 r3 r2
+87 do r6 list.new r6 r4 r7 r2 r3
 88 call r5 r5 r0 r6
-89 jump 97
-90 const r5 code efd7df6c3f537d3a3ee5c8261366a97f1a30aff15c007d3d6b792ba5b8e07bd5_222
-91 const r6 text "do"
-92 const r7 text "eq"
-93 do r6 list.new r6 r4 r7 r2 r3
-94 call r5 r5 r0 r6
-95 const r5 code 1282e7abf0a57884d2b73ce72b419710a433ae9884c08ee7b5a50474312b8cbd_1296
-96 call r5 r5 r0 r4 r4
-97 const r5 None
-98 return r5
+89 jump 106
+90 const r5 text ">="
+91 do r5 eq r1 r5
+92 branch r5 93 99
+93 const r5 code efd7df6c3f537d3a3ee5c8261366a97f1a30aff15c007d3d6b792ba5b8e07bd5_222
+94 const r6 text "do"
+95 const r7 text "le"
+96 do r6 list.new r6 r4 r7 r3 r2
+97 call r5 r5 r0 r6
+98 jump 106
+99 const r5 code efd7df6c3f537d3a3ee5c8261366a97f1a30aff15c007d3d6b792ba5b8e07bd5_222
+100 const r6 text "do"
+101 const r7 text "eq"
+102 do r6 list.new r6 r4 r7 r2 r3
+103 call r5 r5 r0 r6
+104 const r5 code 1282e7abf0a57884d2b73ce72b419710a433ae9884c08ee7b5a50474312b8cbd_1296
+105 call r5 r5 r0 r4 r4
+106 const r5 None
+107 return r5
 
 sprig code 1
 args 2
@@ -1616,7 +1631,7 @@ registers 17
 623 const r11 code efd7df6c3f537d3a3ee5c8261366a97f1a30aff15c007d3d6b792ba5b8e07bd5_222
 624 call r11 r11 r0 r6
 625 jump 460
-626 const r11 code 36e3a90345df6319331f3beeeaf99c6d0a1e6ea665f5ef7583cd283f2116c0ab_1859
+626 const r11 code 5a6f59abd1e918c41491aceee32716a88c96a8138bab921cc695e62df3250d22_1972
 627 call r11 r11 r0
 628 copy r8 r11
 629 const r11 int 0
@@ -1727,7 +1742,7 @@ registers 17
 734 do r12 add r8 r12
 735 call r11 r11 r0 r12
 736 copy r5 r11
-737 const r11 code 19726317814f012460381298a9190dd20969228fad7bbfd76dfee7ee6aa3d50e_2877
+737 const r11 code 0bc044175055c49052536614438bcba297090a97d77a5283684e48b196b91877_3153
 738 const r12 int 1
 739 do r12 getitem r9 r12
 740 const r13 code f0de35813858909d23818edef06890ae3fc804dc1c929497b8d47fe4986c43fe_342
@@ -1737,7 +1752,7 @@ registers 17
 744 const r11 int 4
 745 do r11 eq r8 r11
 746 branch r11 747 752
-747 const r12 code 36e3a90345df6319331f3beeeaf99c6d0a1e6ea665f5ef7583cd283f2116c0ab_1859
+747 const r12 code 5a6f59abd1e918c41491aceee32716a88c96a8138bab921cc695e62df3250d22_1972
 748 call r12 r12 r0
 749 const r13 int 4
 750 do r12 eq r12 r13
@@ -1752,7 +1767,7 @@ registers 17
 759 const r13 int 2
 760 do r12 getitem r12 r13
 761 do r11 fail r11 r12
-762 const r11 code 36e3a90345df6319331f3beeeaf99c6d0a1e6ea665f5ef7583cd283f2116c0ab_1859
+762 const r11 code 5a6f59abd1e918c41491aceee32716a88c96a8138bab921cc695e62df3250d22_1972
 763 call r11 r11 r0
 764 copy r8 r11
 765 jump 629
@@ -1765,7 +1780,7 @@ args 1
 registers 12
 0 do r4 list.new
 1 copy r1 r4
-2 const r4 code ae2f7ca55835028a8cf10d6c2d788acc7919d8c5c41040aaa9645160ed02304b_4834
+2 const r4 code 2824e701af39a3d306f769a5c6f60e78e4341879597bc1f5ef4c317b9d8c2206_4835
 3 const r5 int 0
 4 call r4 r4 r0 r5 r1
 5 const r4 text "end"
@@ -1783,7 +1798,7 @@ registers 12
 17 const r11 False
 18 do r4 list.new r1 r4 r5 r6 r7 r8 r9 r10 r11
 19 copy r2 r4
-20 const r4 code 58b240f36bd4ea399cddc71a06b47983cc2152a530c78e0c3b0c9b864a5fd294_21294
+20 const r4 code 74fb015f4d475cd62f7b1f50790af4997bf1fcfe115140fe7239bf0098399a7e_21294
 21 const r5 int 1
 22 call r4 r4 r2 r5
 23 copy r3 r4
@@ -1888,7 +1903,7 @@ registers 8
 77 do r5 sub r2 r5
 78 copy r2 r5
 79 jump 67
-80 const r5 code ae2f7ca55835028a8cf10d6c2d788acc7919d8c5c41040aaa9645160ed02304b_4834
+80 const r5 code 2824e701af39a3d306f769a5c6f60e78e4341879597bc1f5ef4c317b9d8c2206_4835
 81 call r5 r5 r0 r3 r1
 82 copy r3 r5
 83 jump 6
@@ -1980,7 +1995,7 @@ registers 13
 6 const r7 int -1
 7 do r7 eq r2 r7
 8 branch r7 9 13
-9 const r7 code 58b240f36bd4ea399cddc71a06b47983cc2152a530c78e0c3b0c9b864a5fd294_21294
+9 const r7 code 74fb015f4d475cd62f7b1f50790af4997bf1fcfe115140fe7239bf0098399a7e_21294
 10 const r8 int 1
 11 call r7 r7 r0 r8
 12 jump 137
@@ -1988,7 +2003,7 @@ registers 13
 14 do r7 add r2 r7
 15 const r8 int 1
 16 do r8 setitem r0 r8 r7
-17 const r7 code 58b240f36bd4ea399cddc71a06b47983cc2152a530c78e0c3b0c9b864a5fd294_21294
+17 const r7 code 74fb015f4d475cd62f7b1f50790af4997bf1fcfe115140fe7239bf0098399a7e_21294
 18 const r8 int 1
 19 call r7 r7 r0 r8
 20 copy r3 r7
@@ -2045,7 +2060,7 @@ registers 13
 71 do r7 getitem r0 r7
 72 do r7 len r7
 73 copy r5 r7
-74 const r7 code 58b240f36bd4ea399cddc71a06b47983cc2152a530c78e0c3b0c9b864a5fd294_21294
+74 const r7 code 74fb015f4d475cd62f7b1f50790af4997bf1fcfe115140fe7239bf0098399a7e_21294
 75 const r8 int 8
 76 call r7 r7 r0 r8
 77 const r7 int 2
@@ -2183,7 +2198,7 @@ registers 13
 62 do r9 list.new r9 r1 r10
 63 call r8 r8 r0 r9
 64 jump 69
-65 const r8 code 58b240f36bd4ea399cddc71a06b47983cc2152a530c78e0c3b0c9b864a5fd294_21294
+65 const r8 code 74fb015f4d475cd62f7b1f50790af4997bf1fcfe115140fe7239bf0098399a7e_21294
 66 const r9 int 1
 67 call r8 r8 r0 r9
 68 copy r1 r8
@@ -2219,7 +2234,7 @@ registers 13
 98 do r9 setitem r0 r9 r8
 99 const r8 code efd7df6c3f537d3a3ee5c8261366a97f1a30aff15c007d3d6b792ba5b8e07bd5_222
 100 const r9 text "branch"
-101 const r10 code 58b240f36bd4ea399cddc71a06b47983cc2152a530c78e0c3b0c9b864a5fd294_21294
+101 const r10 code 74fb015f4d475cd62f7b1f50790af4997bf1fcfe115140fe7239bf0098399a7e_21294
 102 const r11 int 1
 103 call r10 r10 r0 r11
 104 const r11 int 0
@@ -2314,7 +2329,7 @@ registers 13
 193 do r9 setitem r0 r9 r8
 194 const r8 code efd7df6c3f537d3a3ee5c8261366a97f1a30aff15c007d3d6b792ba5b8e07bd5_222
 195 const r9 text "branch"
-196 const r10 code 58b240f36bd4ea399cddc71a06b47983cc2152a530c78e0c3b0c9b864a5fd294_21294
+196 const r10 code 74fb015f4d475cd62f7b1f50790af4997bf1fcfe115140fe7239bf0098399a7e_21294
 197 const r11 int 1
 198 call r10 r10 r0 r11
 199 const r11 int 0
@@ -2358,7 +2373,7 @@ registers 13
 237 do r9 setitem r0 r9 r8
 238 const r8 code efd7df6c3f537d3a3ee5c8261366a97f1a30aff15c007d3d6b792ba5b8e07bd5_222
 239 const r9 text "branch"
-240 const r10 code 58b240f36bd4ea399cddc71a06b47983cc2152a530c78e0c3b0c9b864a5fd294_21294
+240 const r10 code 74fb015f4d475cd62f7b1f50790af4997bf1fcfe115140fe7239bf0098399a7e_21294
 241 const r11 int 1
 242 call r10 r10 r0 r11
 243 const r11 int 0
@@ -2413,7 +2428,7 @@ registers 13
 292 do r8 add r8 r9
 293 const r9 int 1
 294 do r9 setitem r0 r9 r8
-295 const r8 code 58b240f36bd4ea399cddc71a06b47983cc2152a530c78e0c3b0c9b864a5fd294_21294
+295 const r8 code 74fb015f4d475cd62f7b1f50790af4997bf1fcfe115140fe7239bf0098399a7e_21294
 296 const r9 int 1
 297 call r8 r8 r0 r9
 298 do r8 append r7 r8
@@ -2448,7 +2463,7 @@ registers 13
 327 const r10 text "line"
 328 call r8 r8 r0 r9 r10
 329 jump 332
-330 const r8 code 01e6f73fb5d18a4b204b3e142ef172b51b977dafdd899875cb784fb41972cf1c_3391
+330 const r8 code 55d6c953b52751e3b3edb4c8e63d67f4bd99a5ed5a4df040a757cda45c2c68fa_3391
 331 call r8 r8 r0
 332 jump 12
 333 const r8 int 1
@@ -2764,7 +2779,7 @@ registers 15
 298 do r10 setitem r3 r10 r9
 299 const r9 int 7
 300 do r9 setitem r3 r9 r4
-301 const r9 code f6fdc54c4df24bbf8dc202c89b45ad1d1f1e346cc8b573b832d235a543fb7835_9691
+301 const r9 code 0bb69373618ac49968a4a87e21efef621c92804ce239b491f662f9da628d6020_9691
 302 call r9 r9 r3
 303 const r9 code f0de35813858909d23818edef06890ae3fc804dc1c929497b8d47fe4986c43fe_342
 304 const r10 int 5
@@ -2797,7 +2812,7 @@ registers 15
 sprig code 1
 args 1
 registers 6
-0 const r4 code e21e532ce54b93b7f8d8a09bf7b1193eedad72db663c6cc32ee041cab2ebb77e_2060
+0 const r4 code 0790040558ea46d8185c82e7088f276548755ce1f26d736129dcc53fb04fff09_2060
 1 call r4 r4 r0
 2 copy r1 r4
 3 do r4 list.new
@@ -2814,7 +2829,7 @@ registers 6
 14 jump 16
 15 const r4 True
 16 branch r4 17 21
-17 const r4 code dd28b6edd0173a64e1ce97e0858bf5740d87467e7aeb1c35121a1e861ffc5ea2_8583
+17 const r4 code e5c5e6135174d0d732183b52848b19cd3aa0dfd682c449ac4f04c273265635ab_8583
 18 call r4 r4 r1 r3 r2
 19 copy r3 r4
 20 jump 7
@@ -2839,10 +2854,10 @@ sprig code 1
 args 2
 registers 3
 0 branch r1 1 4
-1 const r2 code 23bd391de14b33dc0ac80fab5270dfd2fa91758e1a78cf050bccf4a7b1851002_1127
+1 const r2 code 4ea7a8845de28f0c3b18b340fbdd67d48a31da6caca96ac5eadd2f5d513d6a31_1127
 2 call r2 r2 r0
 3 return r2
-4 const r2 code d17db5665aa4197a38a93cedb36842c3d358f66561a375f8b3b26fe5b151f696_832
+4 const r2 code 526e2a50db197cdebdf863a8492921a4c84f81da2d99c17b40ff7c14f0a74e63_832
 5 call r2 r2 r0
 6 return r2
 7 const r2 None

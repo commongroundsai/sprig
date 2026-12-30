@@ -30,7 +30,9 @@ Until 6 February 2027 this is an alpha, and anything may change. From then on, a
 | --- | --- |
 | [spec/seed.md](spec/seed.md) | the language and its promise, in a few pages |
 | [compiler.sprig](python/src/sprigrun/compiler.sprig) | Sprig's compiler, in Sprig. It is also Python, and means the same there |
-| [runtime.py](python/src/sprigrun/runtime.py) | reads, checks and runs a Code object |
+| [values.sprig](python/src/sprigrun/values.sprig), [bytecode.sprig](python/src/sprigrun/bytecode.sprig), [execution.sprig](python/src/sprigrun/execution.sprig) | the runtime, in Sprig: what a value is, what a Code object is, and how one runs |
+| [runtime.py](python/src/sprigrun/runtime.py) | has Python run those three, and passes values in and out |
+| [sha256.sprig](python/src/sprigrun/sha256.sprig) | what the address of a Code object means, in arithmetic. Python's own SHA-256 is used for speed |
 | [spec/lean](spec/lean/Seed.lean) | what a Code object does, defined in Lean |
 | [python/](python/) | `sprigrun`, the command-line tool, which also fetches programs by hash |
 
