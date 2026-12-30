@@ -108,7 +108,8 @@ def _get(url: str, limit: int) -> bytes:
         error.close()
         raise SprigError(f"source server returned HTTP {error.code}; use a fixed, available reference") from None
     except (URLError, OSError, ValueError, HTTPException):
-        raise SprigError("could not fetch source (check origin, TLS and connection)") from None
+        server = "/".join(url.split("/", 3)[:3])                     # scheme://host:port, and no more
+        raise SprigError(f"could not fetch source from {server} (check --origin, TLS and connection)") from None
     if len(data) > limit:
         raise SprigError("response exceeds its byte limit")
     return data
@@ -119,6 +120,15 @@ class Source:
     data: bytes
     address: str
     url: str
+
+
+def is_reference(word: str) -> bool:
+    """Whether a word on the command line names source on a server, and not a file here.
+
+    Its shape alone decides, never which files happen to exist: a URL, a sea address,
+    or a path under /sea/, /grove/ or /plot/. Everything else is a local file.
+    """
+    return word.startswith(("http://", "https://", "/sea/", "/grove/", "/plot/")) or ADDRESS.fullmatch(word) is not None
 
 
 def fetch(reference: str, origin: str = DEFAULT_ORIGIN) -> Source:

@@ -11,12 +11,20 @@ def hello(print, name):
 ```
 
 ```sh
+python3 -m pip install sprigrun
+sprigrun -e "2 * (3 + 4)"
+```
+
+That installs the released alpha from [PyPI](https://pypi.org/project/sprigrun/) and prints `14`. To run what is in this repository instead:
+
+```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install ./python
 .venv/bin/sprigrun python/examples/hello.sprig you
-.venv/bin/sprigrun eval "2 * (3 + 4)"
 .venv/bin/sprigrun --fuzz python/examples/claims.sprig
 ```
+
+The last of these tries every function in the file on many inputs. One claim in that file is false on purpose, so it ends with a line that begins `FAILS`.
 
 A program can reach outside only through what it is given. `hello` is given a way to print, and has no other.
 

@@ -13,9 +13,9 @@ cases = [("eval", [], "7 / 2"), ("eval", [], "1 / 10 + 2 / 10"), ("eval", [], "1
 requests, want = [], []
 for kind, words, source in cases:
     requests.append("\n".join([kind, "100000000", "10000000", str(len(words)), *words, source]))
-    if kind == "eval": command = ["eval", source]
+    if kind == "eval": command = ["-e", source]
     else:
-        (folder / "p.sprig").write_text(source, encoding="utf-8"); command = (["compile"] if kind == "compile" else []) + [str(folder / "p.sprig"), *words]
+        (folder / "p.sprig").write_text(source, encoding="utf-8"); command = (["--compile"] if kind == "compile" else []) + [str(folder / "p.sprig"), *words]
     done = subprocess.run([sys.executable, "-m", "sprigrun", *command], capture_output=True, text=True, env=ENV)
     want.append(("error\n" if done.returncode else "ok\n") + done.stdout + done.stderr.replace("sprigrun: ", "sprig: "))
 (folder / "requests.json").write_text(json.dumps(requests))

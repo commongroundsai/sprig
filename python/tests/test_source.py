@@ -99,18 +99,18 @@ class RemoteSources(unittest.TestCase):
             path = Path(folder) / "fern.sprig"
             out, err = io.StringIO(), io.StringIO()
             with redirect_stdout(out), redirect_stderr(err):
-                self.assertEqual(main(["run-ref", "/grove/fern.0", "--origin", self.origin]), 0)
+                self.assertEqual(main(["/grove/fern.0", "--origin", self.origin]), 0)
                 self.assertEqual(out.getvalue(), "3\n")
                 self.assertIn(ADDRESS, err.getvalue())
-                self.assertEqual(main(["fetch", ADDRESS, "--origin", self.origin, "-o", str(path)]), 0)
+                self.assertEqual(main(["--fetch", ADDRESS, "--origin", self.origin, "-o", str(path)]), 0)
                 self.assertEqual(path.read_bytes(), SOURCE)
-                self.assertEqual(main(["run", str(path)]), 0)
-                self.assertEqual(main(["verify", ADDRESS, str(path)]), 0)
-                self.assertEqual(main(["fetch", ADDRESS, "--origin", self.origin, "-o", str(path)]), 1)
+                self.assertEqual(main([str(path)]), 0)
+                self.assertEqual(main(["--verify", ADDRESS, str(path)]), 0)
+                self.assertEqual(main(["--fetch", ADDRESS, "--origin", self.origin, "-o", str(path)]), 1)
                 self.assertEqual(path.read_bytes(), SOURCE)
                 self.routes["/sea/" + ADDRESS] = (200, SOURCE.replace(b"2", b"3"), {})
                 other = Path(folder) / "bad.sprig"
-                self.assertEqual(main(["fetch", ADDRESS, "--origin", self.origin, "-o", str(other)]), 1)
+                self.assertEqual(main(["--fetch", ADDRESS, "--origin", self.origin, "-o", str(other)]), 1)
                 self.assertFalse(other.exists())
 
 

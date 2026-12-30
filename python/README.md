@@ -4,21 +4,28 @@
 
 This is an alpha until 6 February 2027. Until then, anything may change.
 
-## Try it from this repository
-
-Python 3.10 or newer is enough. No Node, Cloudflare runtime, or macOS upgrade is
-needed for this package; your installed Python must itself support your OS.
+## Install and try it
 
 ```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install ./python
-.venv/bin/sprigrun eval '1 + 2'
-.venv/bin/sprigrun python/examples/hello.sprig you
+python3 -m pip install sprigrun
+sprigrun -e '1 + 2'
 ```
 
-These print `3`, and `hello` and `you`. Once the first release is published,
-`python3 -m pip install sprigrun` will install it from PyPI instead.
-`python3 -m sprigrun` is also available in the environment where it is installed.
+That prints `3`. Python 3.10 or newer is enough; nothing else is needed. `python3 -m sprigrun` works too.
+
+A program is a file of functions, and the last one is run. Save this as `hello.sprig`:
+
+```python
+def hello(print, name):
+    print("hello")
+    print(name)
+```
+
+```sh
+sprigrun hello.sprig you
+```
+
+That prints `hello` and `you`. The program can reach outside only through what it is given: here, a way to print.
 
 ## A small server to explore locally
 
@@ -33,18 +40,16 @@ It serves a small program at `http://127.0.0.1:8789`, prints its hash address an
 publication name, and lists its paths at `/`. In another terminal:
 
 ```sh
-sprigrun run-ref /grove/hello.0 --origin http://127.0.0.1:8789
+sprigrun /grove/hello.0 --origin http://127.0.0.1:8789
 ```
 
-That prints `hello from a small server`. You can also use the printed `hash_length`
-with `run-ref` or `fetch`. To serve your own source under a fixed name:
+That prints `hello from a small server`. The `--origin` matters: without it, `sprigrun` asks `https://sprig.run`, and not the server on your machine. You can also give the printed `hash_length` in place of the name, or use either with `--fetch`. To serve your own source under a fixed name:
 
 ```sh
 python -m sprigrun.testserver example.sprig --name /grove/example.0 --port 8790
 ```
 
-Use `--port 0` to choose an available port. With the repository venv above, replace
-`python` and `sprigrun` with `.venv/bin/python` and `.venv/bin/sprigrun`.
+Use `--port 0` to choose an available port.
 The server binds only to `127.0.0.1` and stops with Ctrl+C. It keeps exact bytes in
 memory, serves `GET`/`HEAD`, and rejects HTTP writes. Nothing persists after exit.
 It implements the runner's read contract, without accounts, signatures, quotas,
@@ -67,35 +72,37 @@ a name cannot be reassigned to different bytes. The fixture's `routes` mapping
 also permits deliberate response overrides for testing corrupt hashes, excessive
 bodies, redirects and other client rejection paths.
 
-## Sources, names and servers
+## Files, references and servers
 
 ```sh
-sprigrun hash hello.sprig
-sprigrun verify HASH_LENGTH hello.sprig
-sprigrun fetch HASH_LENGTH --origin https://sprig.run -o downloaded.sprig
-sprigrun downloaded.sprig
-sprigrun run-ref HASH_LENGTH --origin https://sprig.run
-sprigrun run-ref /grove/hello.0 --origin https://sprig.run
-sprigrun run-ref https://another.example/plot/alice.0/fern.7
+sprigrun hello.sprig                                  # a file here
+sprigrun /grove/hello.0                               # a publication, by its name
+sprigrun HASH_LENGTH                                  # exact bytes, by their address
+sprigrun https://another.example/plot/alice.0/fern.7  # a full URL
+sprigrun --fetch /grove/hello.0 -o downloaded.sprig   # the same references, saved and not run
+sprigrun --hash hello.sprig
+sprigrun --verify HASH_LENGTH hello.sprig
 ```
+
+**The shape of the word decides, and never which files happen to exist.** A reference is a URL (`https://`, or `http://` on this machine), an address, or a path that begins `/sea/`, `/grove/` or `/plot/`. Anything else is a file here. So nothing is fetched from a network unless what you typed says so.
 
 `HASH_LENGTH` means 64 lowercase SHA-256 hex characters, `_`, then the exact
 decimal UTF-8 byte length. It is a placeholder in these commands, not a live
-example address. `--origin` defaults to `https://sprig.run`; availability depends
-on deployment and on the requested source having been published there.
-For a local native core, use `--origin http://127.0.0.1:8789`.
+example address. A reference that is not a URL is asked of `--origin`, which
+defaults to `https://sprig.run`; availability depends on deployment and on the
+requested source having been published there. For a server on this machine,
+use `--origin http://127.0.0.1:8789`.
 
-`run` always means a local file; `run-ref` always means remote source. A full URL
-selects its own origin. A fixed publication name returns exactly `/sea/HASH_LENGTH`
+A fixed publication name returns exactly `/sea/HASH_LENGTH`
 followed by a newline. The client then fetches those bytes from the same server,
 checks their hash and length, and reports the resolved address to stderr. It does
 not follow further names, redirects, or `?select=latest` yet. Pin the reported
 address if you want the same content next time. Names are trusted to the selected
 server; a matching hash establishes content integrity, not publisher identity.
 
-`fetch` verifies before opening its output file, never overwrites an existing
+`--fetch` verifies before opening its output file, never overwrites an existing
 file, and never runs the result. A disk error can leave an incomplete new file;
-remove it before retrying. `hash` and `verify` preserve line endings and any UTF-8
+remove it before retrying. `--hash` and `--verify` preserve line endings and any UTF-8
 BOM. Text is not normalized. Hashing/fetching accepts up to 256 KiB, matching the
 native core's source limit.
 
@@ -111,11 +118,22 @@ Functions, assignment, `if`, `while`, `assert`, integers of up to 63 bits, text,
 
 `sprigrun FILE` gives the program the arguments from the command line, after a way to print if it takes one more. Decimal integers arrive as integers and everything else as text. What the program returns is shown, unless it is `None`.
 
-`sprigrun --fuzz FILE` tries every function on many inputs, looking for one that makes it fail. The assertions that open a function are its preconditions, and inputs that do not meet them are passed over. Try it on `python/examples/claims.sprig`, where one claim is false. Holding a thousand times is not a proof.
+`sprigrun --fuzz FILE` tries every function on many inputs, looking for one that makes it fail. The assertions that open a function are its preconditions, and inputs that do not meet them are passed over. Try it on [claims.sprig](https://github.com/commongroundsai/sprig/blob/main/python/examples/claims.sprig): one of its claims is false on purpose, so that run ends with a line that begins `FAILS`, and with exit code 1. Holding a thousand times is not a proof.
 
 [The spec](https://github.com/commongroundsai/sprig/blob/main/spec/seed.md) has the whole language in a few pages, with what is promised about it.
 
 A run has bounds on what it may do (`--fuel`) and hold (`--space`). A program has no way to reach files, the network or the clock. Invisible characters that it prints are shown as escapes. This is an interpreter inside the Python process, not an OS sandbox or a claim of complete isolation from bugs in Python itself.
+
+## From a checkout of the repository
+
+To run what is in [the repository](https://github.com/commongroundsai/sprig) and not what is on PyPI:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install ./python
+.venv/bin/sprigrun -e '1 + 2'
+.venv/bin/sprigrun python/examples/hello.sprig you
+```
 
 ## Development and release
 
@@ -132,7 +150,7 @@ The HTTP tests use the included test server, covering corruption, bounds, reject
 redirects, named resolution and CLI execution. CI installs the wheel outside the
 checkout and reruns the tests, including starting the packaged server as a separate
 process. The package's tests and publishing workflow need only Python. See
-[RELEASING.md](RELEASING.md) for the manual PyPI Trusted Publisher setup and release
+[RELEASING.md](https://github.com/commongroundsai/sprig/blob/main/python/RELEASING.md) for the manual PyPI Trusted Publisher setup and release
 workflow. Compatibility checks against the full hosting implementation belong to
 that implementation's test suite.
 
